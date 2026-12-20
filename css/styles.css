@@ -484,3 +484,20 @@ dialog#sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Year plan: phase track ---------- */
+.phase-track { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.1rem 0.25rem 0.6rem; margin: 0 -0.25rem 0.5rem; scrollbar-width: none; scroll-snap-type: x proximity; }
+.phase-track::-webkit-scrollbar { display: none; }
+.phase {
+  -webkit-appearance: none; appearance: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; scroll-snap-align: start;
+  flex: 0 0 auto; width: 9.5rem; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.75rem 0.85rem;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+}
+.phase-num { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 750; background: var(--surface-2); color: var(--muted); margin-bottom: 0.25rem; }
+.phase-num svg { width: 0.95rem; height: 0.95rem; }
+.phase-name { font-weight: 650; line-height: 1.25; }
+.phase-weeks { font-size: 0.78rem; color: var(--muted); }
+.phase.done .phase-num { background: var(--good); color: var(--bg); }
+.phase.current .phase-num { background: var(--accent); color: var(--on-accent); }
+.phase.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.phase-goal p:last-child { margin-bottom: 0; }

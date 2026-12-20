@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Osho Gym Guide",
   "short_name": "Osho Gym",
-  "description": "Offline coach for a gentle 8-week full-body and swimming plan at Osho Gymnasium, Pune.",
+  "description": "Offline coach for a gentle one-year full-body and swimming plan at Osho Gymnasium, Pune.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

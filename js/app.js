@@ -3,7 +3,7 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
 const SESSIONS_PER_WEEK = 3;      // sessions needed to finish a plan week
@@ -222,7 +222,7 @@ function weekProgress() {
 }
 
 function setPlanWeek(week, decision) {
-  state.plan.week = clamp(week, 1, 8);
+  state.plan.week = clamp(week, 1, TOTAL_WEEKS);
   state.plan.run += 1;
   state.plan.startedAt = ymd();
   state.plan.lastDecision = decision ? { ...decision, date: ymd(), seen: false } : null;
@@ -239,7 +239,7 @@ function evaluateProgression() {
   let d;
   if (pains >= 2) d = { action: 'back', from: w, to: Math.max(1, w - 1), avg, reason: 'pain' };
   else if (avg > 8) d = { action: 'back', from: w, to: Math.max(1, w - 1), avg, reason: 'effort' };
-  else if (avg <= 6) d = w === 8 ? { action: 'complete', from: 8, to: 5, avg } : { action: 'advance', from: w, to: w + 1, avg };
+  else if (avg <= 6) d = w === TOTAL_WEEKS ? { action: 'complete', from: w, to: 9, avg } : { action: 'advance', from: w, to: w + 1, avg };
   else d = { action: 'repeat', from: w, to: w, avg };
   if (d.action === 'complete') state.plan.blocksCompleted += 1;
   setPlanWeek(d.to, d);
@@ -261,12 +261,16 @@ function checkGap() {
 function decisionText(d) {
   if (!d) return '';
   switch (d.action) {
-    case 'advance': return `Week ${d.from} complete with an average effort of ${d.avg}. You're moving up to week ${d.to}.`;
+    case 'advance': {
+      const ph = phaseOf(d.to);
+      if (ph.from === d.to) return `Phase complete! Week ${d.from} averaged an effort of ${d.avg}. Welcome to ${ph.name}: ${ph.goal}`;
+      return `Week ${d.from} complete with an average effort of ${d.avg}. You're moving up to week ${d.to}.`;
+    }
     case 'repeat': return `Week ${d.from} averaged an effort of ${d.avg}, a little high. Repeat week ${d.to} so your body can adapt.`;
     case 'back': return d.reason === 'pain'
       ? `You flagged pain more than once in week ${d.from}, so the plan steps back to week ${d.to}. If pain continues, check with a doctor or physio.`
       : `Week ${d.from} felt very hard (average ${d.avg}). The plan steps back to week ${d.to}.`;
-    case 'complete': return `You finished all 8 weeks! A new block starts at week 5 with your current weights.`;
+    case 'complete': return `You completed the full year! Year two starts at week 9 (Build strength) with your current weights.`;
     case 'gap': return `Welcome back. It has been ${d.days} days, so the plan eases you back to week ${d.to}.`;
     case 'manual': return `You set the plan to week ${d.to}.`;
     default: return '';
@@ -543,11 +547,11 @@ function renderToday() {
   const dots = Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => `<span class="dot ${i < p.total ? 'on' : ''}"></span>`).join('');
   html += `<section class="card">
     <div class="row between">
-      <div><p class="eyebrow">Plan week ${state.plan.week} of 8</p><h3>${esc(W.phase)}</h3></div>
+      <div><p class="eyebrow">Week ${state.plan.week} of ${TOTAL_WEEKS}${W.deload ? ' · Recovery week' : ''}</p><h3>${esc(W.phase)}</h3></div>
       <div class="dots" role="img" aria-label="${p.total} of ${SESSIONS_PER_WEEK} sessions done this plan week">${dots}</div>
     </div>
     <p class="muted">${esc(W.focus)}</p>
-    <div class="meter" aria-hidden="true"><span style="width:${(state.plan.week - 1 + Math.min(p.total, SESSIONS_PER_WEEK) / SESSIONS_PER_WEEK) / 8 * 100}%"></span></div>
+    <div class="meter" aria-hidden="true"><span style="width:${(state.plan.week - 1 + Math.min(p.total, SESSIONS_PER_WEEK) / SESSIONS_PER_WEEK) / TOTAL_WEEKS * 100}%"></span></div>
     <p class="small muted">${p.total >= SESSIONS_PER_WEEK && p.gym < GYM_PER_WEEK ? `Do one more gym session to finish this week.` : `${Math.max(0, SESSIONS_PER_WEEK - p.total)} more session${SESSIONS_PER_WEEK - p.total === 1 ? '' : 's'} (at least ${GYM_PER_WEEK} in the gym) to finish this week. Target effort: ${esc(W.rpeTarget)} out of 10.`}</p>
   </section>`;
 
@@ -640,11 +644,21 @@ function logTitle(l) {
 function renderPlan() {
   const wk = ui.planView || state.plan.week;
   const W = WEEKS[wk];
-  let html = pageHeader('Your 8-week plan', 'Two alternating gym workouts and one swim each week.');
-  html += `<div class="chips scroll" role="tablist" aria-label="Plan weeks">${[1, 2, 3, 4, 5, 6, 7, 8].map((w) => `
-    <button role="tab" aria-selected="${w === wk}" class="chip ${w === wk ? 'selected' : ''} ${w === state.plan.week ? 'current' : ''} ${w < state.plan.week ? 'past' : ''}" data-action="plan-week" data-week="${w}">Wk ${w}</button>`).join('')}</div>`;
+  const ph = phaseOf(wk);
+  let html = pageHeader('Your 1-year plan', `${TOTAL_WEEKS} weeks in ${PHASES.length} phases. Two alternating gym workouts and one swim each week.`);
+  html += `<div class="phase-track" role="tablist" aria-label="Phases">${PHASES.map((p, i) => {
+    const cur = state.plan.week >= p.from && state.plan.week <= p.to;
+    const done = state.plan.week > p.to;
+    return `<button role="tab" aria-selected="${p === ph}" class="phase ${p === ph ? 'selected' : ''} ${cur ? 'current' : ''} ${done ? 'done' : ''}" data-action="plan-week" data-week="${cur ? state.plan.week : p.from}">
+      <span class="phase-num">${done ? ICON.check : i + 1}</span><span class="phase-name">${esc(p.name)}</span><span class="phase-weeks">Wk ${p.from}–${p.to}</span></button>`;
+  }).join('')}</div>`;
+  html += `<section class="card subtle phase-goal"><p class="eyebrow">Phase ${PHASES.indexOf(ph) + 1} · ${esc(ph.name)}</p><p>${esc(ph.goal)}</p></section>`;
+  const weeksInPhase = [];
+  for (let w = ph.from; w <= ph.to; w++) weeksInPhase.push(w);
+  html += `<div class="chips scroll" role="tablist" aria-label="Weeks in this phase">${weeksInPhase.map((w) => `
+    <button role="tab" aria-selected="${w === wk}" class="chip ${w === wk ? 'selected' : ''} ${w === state.plan.week ? 'current' : ''} ${w < state.plan.week ? 'past' : ''}" data-action="plan-week" data-week="${w}">Wk ${w}${WEEKS[w].deload ? ' ·R' : ''}</button>`).join('')}</div>`;
   html += `<section class="card">
-    <p class="eyebrow">Week ${wk}${wk === state.plan.week ? ' · You are here' : ''}</p>
+    <p class="eyebrow">Week ${wk} of ${TOTAL_WEEKS}${wk === state.plan.week ? ' · You are here' : ''}${W.deload ? ' · Recovery week' : ''}</p>
     <h2>${esc(W.phase)}</h2>
     <p>${esc(W.focus)}</p>
     <dl class="facts">
@@ -675,6 +689,7 @@ function renderPlan() {
       <li>Finish ${SESSIONS_PER_WEEK} sessions in a plan week, at least ${GYM_PER_WEEK} of them in the gym.</li>
       <li>Average effort 6 or less: move up a week. 7 to 8: repeat the week. Above 8: step back.</li>
       <li>Pain flagged twice in a week, or a break of more than ${GAP_DAYS} days, steps the plan back one week.</li>
+      <li>Every 8th week is a lighter recovery week (marked R), so your body can absorb the work before the next phase.</li>
       <li>On each machine, once you reach the top of the rep range on every set, the app suggests the next plate (10 lb on the TRUE stack).</li>
     </ul></section>`;
   return html;
@@ -814,7 +829,7 @@ function renderSettings() {
     <div class="stepper big" role="group" aria-label="Plan week">
       <button class="icon-btn" data-action="week-adjust" data-delta="-1" aria-label="Previous week" ${state.plan.week <= 1 ? 'disabled' : ''}>${ICON.minus}</button>
       <output aria-live="polite">Week ${state.plan.week}</output>
-      <button class="icon-btn" data-action="week-adjust" data-delta="1" aria-label="Next week" ${state.plan.week >= 8 ? 'disabled' : ''}>${ICON.plus}</button>
+      <button class="icon-btn" data-action="week-adjust" data-delta="1" aria-label="Next week" ${state.plan.week >= TOTAL_WEEKS ? 'disabled' : ''}>${ICON.plus}</button>
     </div></section>`;
   html += `<section class="card"><h3>Backup</h3><p class="muted small">${state.lastBackupAt ? `Last backup ${new Date(state.lastBackupAt).toLocaleDateString()}.` : 'No backup yet.'} Data is stored only on this phone${storageOk ? '' : ' (saving is currently failing)'}.</p>
     <div class="btn-grid">
@@ -853,7 +868,7 @@ function renderOnboarding() {
   let footer = '';
   if (step === 0) {
     body = `<div class="ob-hero"><img src="icons/icon-192.png" alt="" width="88" height="88"><h1>Osho Gym Guide</h1>
-      <p class="lead">A gentle 8-week plan to get stronger, fitter and more confident, built around the equipment at Osho Gymnasium.</p></div>
+      <p class="lead">A gentle one-year plan to get stronger, fitter and more confident, built around the equipment at Osho Gymnasium.</p></div>
       <ul class="feature-list">
         <li>${ICON.dumbbell}<span><strong>Two simple gym workouts</strong> on the TRUE multi-gym, Power Plate and cardio machines.</span></li>
         <li>${ICON.wave}<span><strong>A weekly swim</strong> that starts with water walking.</span></li>
@@ -1389,7 +1404,7 @@ const actions = {
     $(`[data-action="cycle-day"][data-day="${d}"]`)?.focus();
   },
   'week-adjust': (el) => {
-    const to = clamp(state.plan.week + Number(el.dataset.delta), 1, 8);
+    const to = clamp(state.plan.week + Number(el.dataset.delta), 1, TOTAL_WEEKS);
     openSheet({
       title: `Move to week ${to}?`,
       text: 'Sessions already logged in the current week will not count towards the new week.',
