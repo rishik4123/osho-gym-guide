@@ -1,6 +1,6 @@
 # Osho Gym Guide
 
-An offline Progressive Web App that coaches a gentle one-year full-body and swimming plan for a sedentary beginner at Osho Gymnasium (Basho Spa), Pune. It only uses the equipment there: Power Plate, TRUE MP Series multi-gym and cable column, Spirit treadmill, AFTON recumbent bike, elliptical, hex dumbbells and the pool.
+An offline Progressive Web App that coaches a daily 4:00–5:15 PM gym + swim routine, protein shake reminders, a simple Indian diet plan and a gentle one-year full-body and swimming plan for a sedentary beginner at Osho Gymnasium (Basho Spa), Pune. It only uses the equipment there: Power Plate, TRUE MP Series multi-gym and cable column, Spirit treadmill, AFTON recumbent bike, elliptical, hex dumbbells and the pool.
 
 Live app: https://rishik4123.github.io/osho-gym-guide/
 
