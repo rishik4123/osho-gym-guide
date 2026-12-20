@@ -3,77 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111">
+<meta name="description" content="Offline guide for a gentle 8-week full-body and swimming plan at Osho Gymnasium, Pune.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Osho Gym">
 <title>Osho Gym Guide</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<style>
-:root { --bg: #111; --card: #1c1c1e; --text: #fff; --secondary: #aaa; --accent: #0a84ff; }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }
-.tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1c1c1e; display: flex; border-top: 1px solid #333; padding-bottom: env(safe-area-inset-bottom); }
-.tab-bar button { flex: 1; padding: 12px 0; background: none; border: none; color: var(--secondary); font-size: 12px; }
-.tab-bar button.active { color: var(--accent); }
-.page { display: none; padding: 16px 16px 80px; }
-.page.active { display: block; }
-.card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-h1 { font-size: 28px; margin: 0 0 8px; }
-h2 { font-size: 20px; margin: 16px 0 8px; }
-button.primary { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; width: 100%; margin-top: 8px; }
-button.secondary { background: #333; color: white; border: none; padding: 10px 16px; border-radius: 10px; }
-input, select { background: #2c2c2e; color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; margin: 4px 0; }
-.timer { font-size: 48px; text-align: center; margin: 12px 0; }
-.progress { height: 6px; background: #333; border-radius: 3px; margin: 8px 0; }
-.progress-bar { height: 100%; background: var(--accent); border-radius: 3px; }
-</style>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<div id="home" class="page active">
-  <h1>Osho Gym Guide</h1>
-  <p style="color:var(--secondary)">Gentle full-body + swimming • Fully offline</p>
-  <div class="card" id="today-card"></div>
-  <div class="card">
-    <div>Recommended Week: <strong id="rec-week">1</strong></div>
-    <div>Streak: <strong id="streak">0</strong> days</div>
-  </div>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Main">
+  <button type="button" data-action="tab" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
+  <button type="button" data-action="tab" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Plan</span></button>
+  <button type="button" data-action="tab" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+  <button type="button" data-action="tab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></svg><span>Settings</span></button>
+</nav>
+
+<div id="overlay" hidden></div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+
+<div id="update-banner" class="update-banner" role="status" hidden>
+  <span>A new version is ready.</span>
+  <button type="button" id="update-btn" class="btn primary small">Update</button>
 </div>
 
-<div id="workouts" class="page">
-  <h1>Workouts</h1>
-  <div id="week-list"></div>
-</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="sr-live" class="sr-only" aria-live="assertive"></div>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
 
-<div id="session" class="page">
-  <h2 id="session-title"></h2>
-  <div id="exercise-container"></div>
-</div>
-
-<div id="swim" class="page">
-  <h1>Swimming</h1>
-  <div id="swim-list"></div>
-</div>
-
-<div id="history" class="page">
-  <h1>History</h1>
-  <canvas id="chart" height="200"></canvas>
-  <div id="history-list"></div>
-</div>
-
-<div id="more" class="page">
-  <h1>More</h1>
-  <div class="card"><button class="primary" onclick="exportData()">Export History</button></div>
-  <div class="card"><strong>Equipment</strong><br>Power Plate • TRUE MP Series • Spirit Treadmill • AFTON Recumbent Bike • Elliptical • Dumbbells • Olympic Pool</div>
-  <div class="card">All data stays on this device. Works offline.</div>
-</div>
-
-<div class="tab-bar">
-  <button class="active" onclick="showPage('home')">Home</button>
-  <button onclick="showPage('workouts')">Workouts</button>
-  <button onclick="showPage('swim')">Swim</button>
-  <button onclick="showPage('history')">History</button>
-  <button onclick="showPage('more')">More</button>
-</div>
-
-<script src="app.js"></script>
+<noscript><p class="noscript">Osho Gym Guide needs JavaScript turned on.</p></noscript>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
