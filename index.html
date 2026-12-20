@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111">
+<title>Osho Gym Guide</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root { --bg: #111; --card: #1c1c1e; --text: #fff; --secondary: #aaa; --accent: #0a84ff; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }
+.tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1c1c1e; display: flex; border-top: 1px solid #333; padding-bottom: env(safe-area-inset-bottom); }
+.tab-bar button { flex: 1; padding: 12px 0; background: none; border: none; color: var(--secondary); font-size: 12px; }
+.tab-bar button.active { color: var(--accent); }
+.page { display: none; padding: 16px 16px 80px; }
+.page.active { display: block; }
+.card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+h1 { font-size: 28px; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 16px 0 8px; }
+button.primary { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; width: 100%; margin-top: 8px; }
+button.secondary { background: #333; color: white; border: none; padding: 10px 16px; border-radius: 10px; }
+input, select { background: #2c2c2e; color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; margin: 4px 0; }
+.timer { font-size: 48px; text-align: center; margin: 12px 0; }
+.progress { height: 6px; background: #333; border-radius: 3px; margin: 8px 0; }
+.progress-bar { height: 100%; background: var(--accent); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="home" class="page active">
+  <h1>Osho Gym Guide</h1>
+  <p style="color:var(--secondary)">Gentle full-body + swimming • Fully offline</p>
+  <div class="card" id="today-card"></div>
+  <div class="card">
+    <div>Recommended Week: <strong id="rec-week">1</strong></div>
+    <div>Streak: <strong id="streak">0</strong> days</div>
+  </div>
+</div>
+
+<div id="workouts" class="page">
+  <h1>Workouts</h1>
+  <div id="week-list"></div>
+</div>
+
+<div id="session" class="page">
+  <h2 id="session-title"></h2>
+  <div id="exercise-container"></div>
+</div>
+
+<div id="swim" class="page">
+  <h1>Swimming</h1>
+  <div id="swim-list"></div>
+</div>
+
+<div id="history" class="page">
+  <h1>History</h1>
+  <canvas id="chart" height="200"></canvas>
+  <div id="history-list"></div>
+</div>
+
+<div id="more" class="page">
+  <h1>More</h1>
+  <div class="card"><button class="primary" onclick="exportData()">Export History</button></div>
+  <div class="card"><strong>Equipment</strong><br>Power Plate • TRUE MP Series • Spirit Treadmill • AFTON Recumbent Bike • Elliptical • Dumbbells • Olympic Pool</div>
+  <div class="card">All data stays on this device. Works offline.</div>
+</div>
+
+<div class="tab-bar">
+  <button class="active" onclick="showPage('home')">Home</button>
+  <button onclick="showPage('workouts')">Workouts</button>
+  <button onclick="showPage('swim')">Swim</button>
+  <button onclick="showPage('history')">History</button>
+  <button onclick="showPage('more')">More</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
