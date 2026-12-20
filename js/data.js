@@ -307,6 +307,15 @@ const EXERCISES = {
       'Slow down if you cannot speak a sentence.'
     ]
   },
+  'light-cardio': {
+    name: 'Easy cardio',
+    equip: 'AFTON recumbent bike, elliptical or treadmill',
+    kind: 'cardio',
+    cues: [
+      'Easy to moderate effort, RPE 4–5: you can chat comfortably.',
+      'This is an active recovery day; keep it gentle.'
+    ]
+  },
   'cooldown': {
     name: 'Cool-down and stretch',
     equip: 'Bike, then mat',
@@ -456,6 +465,70 @@ const WORKOUTS = {
     ]
   }
 };
+
+/* Light day (Tue, Thu, Sat): easy cardio and core before a longer swim. */
+WORKOUTS.L = {
+  name: 'Light day',
+  subtitle: 'Easy cardio and core, then a longer swim',
+  items: [
+    { id: 'light-cardio' },
+    { id: 'dead-bug' },
+    { id: 'bird-dog' },
+    { id: 'cable-rotation', from: 3 },
+    { id: 'pp-plank', from: 5 }
+  ]
+};
+
+/* ---------- Daily 4:00–5:15 PM routine ---------- */
+const DAY_TYPES = {
+  gym: { label: 'Gym + swim', short: 'Gym' },
+  light: { label: 'Light + swim', short: 'Light' },
+  rest: { label: 'Rest', short: 'Rest' }
+};
+const DEFAULT_SCHEDULE = { 1: 'gym', 2: 'light', 3: 'gym', 4: 'light', 5: 'gym', 6: 'light' };
+const ROUTINE = {
+  gym: [
+    { key: 'gym', start: '16:00', end: '16:45', title: 'Gym workout', sub: 'Warm-up, strength, Power Plate, core, cardio' },
+    { key: 'swim', start: '16:45', end: '17:00', title: 'Easy swim', sub: '10–15 minutes, relaxed lengths' },
+    { key: 'jacuzzi', start: '17:00', end: '17:08', title: 'Hot-water jacuzzi', sub: '8–10 minutes maximum, sip water' },
+    { key: 'shower', start: '17:08', end: '17:15', title: 'Shower and change', sub: 'Finish lukewarm or cool' }
+  ],
+  light: [
+    { key: 'light', start: '16:00', end: '16:20', title: 'Light cardio and core', sub: 'Easy bike or elliptical, then core moves' },
+    { key: 'swim', start: '16:20', end: '16:50', title: 'Swim', sub: 'This week\'s swim session' },
+    { key: 'jacuzzi', start: '16:50', end: '17:00', title: 'Hot-water jacuzzi', sub: '8–10 minutes maximum, sip water' },
+    { key: 'shower', start: '17:00', end: '17:15', title: 'Shower and change', sub: 'Finish lukewarm or cool' }
+  ]
+};
+const SHORT_SWIM = { minutes: 12, title: 'Easy swim', steps: ['Easy lengths, any stroke, 10–15 minutes', 'Rest at the wall whenever you like', 'Finish with 1 minute of floating and slow breathing'] };
+const JACUZZI_SAFETY = 'Jacuzzi: 8–10 minutes maximum, drink water, get out slowly. Skip it if you feel dizzy, have uncontrolled blood pressure or a heart condition, or have had alcohol.';
+
+/* ---------- Protein shakes ---------- */
+const SHAKES = {
+  am: { title: 'Morning shake', what: '1 scoop yeast protein with milk, Amul malt chocolate drink and coffee powder', defaultTime: '08:00' },
+  pm: { title: 'Evening shake', what: '1 scoop pea protein with milk, after your shower', defaultTime: '17:30' }
+};
+
+/* ---------- Diet: simple Indian, mostly vegetarian ---------- */
+const DIET_TIPS = [
+  'Plate rule for lunch and dinner: half vegetables or salad, a quarter protein (dal, paneer, chana, rajma, curd, tofu, soya, eggs), a quarter grains (phulka, rice, millet).',
+  'Aim for roughly 1.2–1.6 g of protein per kg of body weight a day (about 85–110 g at 70 kg). Your two shakes give about 40–50 g of it.',
+  'Drink 2.5–3 litres of water a day, more on gym days. A glass of buttermilk is a good post-jacuzzi drink.',
+  'Eat the 3:15 PM snack so you are fuelled for the 4:00 PM session, not stuffed.',
+  'Keep fried snacks, sweets and sugary drinks to once or twice a week. The malt chocolate drink adds sugar, so keep it to one serving.',
+  'On rest days keep both shakes and normal meals: muscles rebuild on rest days too.'
+];
+const SNACK_TIME = '15:15';
+const DIET_WEEK = [
+  // index by Date.getDay(): 0 = Sunday
+  { day: 'Sunday', breakfast: 'Masala oats with vegetables, a bowl of curd', lunch: 'Home-style thali: 2 phulka, dal, sabzi, rice (small), salad, curd', snack: 'Fruit and a handful of nuts', dinner: 'Vegetable soup and paneer tikka (no butter), salad' },
+  { day: 'Monday', breakfast: 'Moong dal chilla (2) with paneer filling and mint chutney', lunch: '2 phulka, rajma, cucumber raita, salad', snack: 'Banana and a handful of roasted chana', dinner: 'Palak paneer, 1–2 phulka, salad' },
+  { day: 'Tuesday', breakfast: 'Vegetable poha with peanuts, a bowl of curd', lunch: '1 cup rice, dal tadka, bhindi sabzi, salad', snack: 'Apple and a glass of buttermilk', dinner: 'Chana dal with mixed vegetables, 2 phulka' },
+  { day: 'Wednesday', breakfast: 'Besan chilla (2) or a 2-egg omelette with 1 slice wholewheat toast', lunch: '2 phulka, chole, salad, curd', snack: 'Sprouts chaat with lemon and onion', dinner: 'Vegetable moong dal khichdi with curd' },
+  { day: 'Thursday', breakfast: '3 idli with sambar and coconut chutney (small)', lunch: '1 cup rice, sambar, cabbage poriyal, curd', snack: 'Banana and a few peanuts', dinner: 'Paneer or tofu bhurji, 2 phulka, salad' },
+  { day: 'Friday', breakfast: 'Vegetable upma with a bowl of curd', lunch: '2 phulka, mixed dal, lauki sabzi, salad', snack: 'Roasted makhana and a glass of buttermilk', dinner: 'Soya chunk curry with a small bowl of rice, salad' },
+  { day: 'Saturday', breakfast: '1 paneer paratha (little oil) with curd', lunch: 'Rajma or chole with a small bowl of rice, salad', snack: 'Seasonal fruit and a few almonds', dinner: 'Moong dal, seasonal vegetable, 2 phulka' }
+];
 
 /* ---------- Swimming (52 weeks) ---------- */
 const swimDef = (minutes, title, steps) => ({ minutes, title, steps });

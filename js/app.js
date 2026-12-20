@@ -3,11 +3,11 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
-const SESSIONS_PER_WEEK = 3;      // sessions needed to finish a plan week
-const GYM_PER_WEEK = 2;           // of which at least this many are gym sessions
+const SESSIONS_PER_WEEK = 3;      // weekly target used for streaks and charts
+const GYM_PER_WEEK = 3;           // full gym workouts (A or B) needed to finish a plan week
 const GAP_DAYS = 10;              // a longer break steps the plan back one week
 
 /* ================= Utilities ================= */
@@ -36,7 +36,9 @@ const DEFAULT_STATE = () => ({
   onboarded: false,
   health: { answeredAt: null, anyYes: false, acknowledged: false },
   settings: {
-    schedule: { 1: 'gym', 3: 'swim', 5: 'gym' },
+    schedule: { ...DEFAULT_SCHEDULE },
+    shakeAm: SHAKES.am.defaultTime,
+    shakePm: SHAKES.pm.defaultTime,
     sound: true,
     vibrate: true,
     theme: 'auto',
@@ -46,7 +48,9 @@ const DEFAULT_STATE = () => ({
   logs: [],
   active: null,
   lastBackupAt: null,
-  legacyImported: 0
+  legacyImported: 0,
+  routineVersion: 2,
+  days: {}
 });
 
 let state = load();
@@ -73,6 +77,12 @@ function load() {
     console.warn('Could not read saved data; starting fresh.', e);
   }
   if (!Array.isArray(s.logs)) s.logs = [];
+  if (!s.days || typeof s.days !== 'object') s.days = {};
+  // v2.2: daily gym + swim routine replaces the old 2 gym + 1 swim week.
+  if (s.routineVersion !== 2) { s.settings.schedule = { ...DEFAULT_SCHEDULE }; s.routineVersion = 2; }
+  // Keep the daily checklist small: drop entries older than 60 days.
+  const cutoff = ymd(new Date(Date.now() - 60 * 86400000));
+  for (const k of Object.keys(s.days)) if (k < cutoff) delete s.days[k];
   migrateLegacy(s);
   return s;
 }
@@ -155,7 +165,7 @@ function estimateMinutes(items) {
 const realLogs = () => state.logs.filter((l) => !l.legacy);
 
 function nextWorkoutLetter() {
-  const last = [...state.logs].reverse().find((l) => l.type === 'gym' && l.workout);
+  const last = [...state.logs].reverse().find((l) => l.type === 'gym' && (l.workout === 'A' || l.workout === 'B'));
   return last && last.workout === 'A' ? 'B' : 'A';
 }
 
@@ -217,8 +227,8 @@ function currentWeekLogs() {
 
 function weekProgress() {
   const ls = currentWeekLogs();
-  const gym = ls.filter((l) => l.type === 'gym').length;
-  return { total: ls.length, gym, done: ls.length >= SESSIONS_PER_WEEK && gym >= GYM_PER_WEEK };
+  const gym = ls.filter((l) => l.type === 'gym' && (l.workout === 'A' || l.workout === 'B')).length;
+  return { total: ls.length, gym, done: gym >= GYM_PER_WEEK };
 }
 
 function setPlanWeek(week, decision) {
@@ -476,7 +486,7 @@ function render() {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
   const view = $('#view');
-  const fn = { today: renderToday, plan: renderPlan, progress: renderProgress, settings: renderSettings }[ui.tab];
+  const fn = { today: renderToday, plan: renderPlan, food: renderFood, progress: renderProgress, settings: renderSettings }[ui.tab];
   view.innerHTML = fn();
   renderOverlay();
 }
@@ -542,17 +552,19 @@ function renderToday() {
   } else {
     html += todayHero(todayType, doneToday);
   }
+  html += shakesCard();
+  html += mealsCard(now);
 
   // Week progress
-  const dots = Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => `<span class="dot ${i < p.total ? 'on' : ''}"></span>`).join('');
+  const dots = Array.from({ length: GYM_PER_WEEK }, (_, i) => `<span class="dot ${i < p.gym ? 'on' : ''}"></span>`).join('');
   html += `<section class="card">
     <div class="row between">
       <div><p class="eyebrow">Week ${state.plan.week} of ${TOTAL_WEEKS}${W.deload ? ' · Recovery week' : ''}</p><h3>${esc(W.phase)}</h3></div>
-      <div class="dots" role="img" aria-label="${p.total} of ${SESSIONS_PER_WEEK} sessions done this plan week">${dots}</div>
+      <div class="dots" role="img" aria-label="${p.gym} of ${GYM_PER_WEEK} gym workouts done this plan week">${dots}</div>
     </div>
     <p class="muted">${esc(W.focus)}</p>
-    <div class="meter" aria-hidden="true"><span style="width:${(state.plan.week - 1 + Math.min(p.total, SESSIONS_PER_WEEK) / SESSIONS_PER_WEEK) / TOTAL_WEEKS * 100}%"></span></div>
-    <p class="small muted">${p.total >= SESSIONS_PER_WEEK && p.gym < GYM_PER_WEEK ? `Do one more gym session to finish this week.` : `${Math.max(0, SESSIONS_PER_WEEK - p.total)} more session${SESSIONS_PER_WEEK - p.total === 1 ? '' : 's'} (at least ${GYM_PER_WEEK} in the gym) to finish this week. Target effort: ${esc(W.rpeTarget)} out of 10.`}</p>
+    <div class="meter" aria-hidden="true"><span style="width:${(state.plan.week - 1 + Math.min(p.gym, GYM_PER_WEEK) / GYM_PER_WEEK) / TOTAL_WEEKS * 100}%"></span></div>
+    <p class="small muted">${Math.max(0, GYM_PER_WEEK - p.gym)} more gym workout${GYM_PER_WEEK - p.gym === 1 ? '' : 's'} to finish this plan week. Swims and light days count towards your effort average. Target effort: ${esc(W.rpeTarget)} out of 10.</p>
   </section>`;
 
   // Stats
@@ -568,7 +580,7 @@ function renderToday() {
     const type = state.settings.schedule[d] || 'rest';
     const logged = state.logs.some((l) => l.date === ymd(date));
     const isToday = ymd(date) === ymd();
-    return `<li class="${isToday ? 'today' : ''} ${logged ? 'logged' : ''} t-${type}"><span>${DAY_SHORT[d].slice(0, 1)}</span><i aria-hidden="true">${logged ? ICON.check : type === 'gym' ? ICON.dumbbell : type === 'swim' ? ICON.wave : ''}</i><span class="sr-only">${DAY_LONG[d]}: ${type}${logged ? ', done' : ''}</span></li>`;
+    return `<li class="${isToday ? 'today' : ''} ${logged ? 'logged' : ''} t-${type}"><span>${DAY_SHORT[d].slice(0, 1)}</span><i aria-hidden="true">${logged ? ICON.check : type === 'gym' ? ICON.dumbbell : type === 'light' ? ICON.wave : ''}</i><span class="sr-only">${DAY_LONG[d]}: ${(DAY_TYPES[type] || DAY_TYPES.rest).label}${logged ? ', done' : ''}</span></li>`;
   }).join('')}</ul></section>`;
 
   // Backup reminder
@@ -581,49 +593,147 @@ function renderToday() {
   return html;
 }
 
+const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const fmtTime = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+function dayState(date = ymd()) { if (!state.days[date]) state.days[date] = {}; return state.days[date]; }
+
+/* Today's 4:00–5:15 PM routine as a timeline. Workout and swim steps open a
+ * guided session; jacuzzi and shower are simple check-offs. */
 function todayHero(type, doneToday) {
   const week = state.plan.week;
   const letter = nextWorkoutLetter();
-  const swimW = SWIM_WEEKS[week];
-  const gymItems = buildWorkout(letter, week);
-  const gymCard = (secondary) => `<section class="card hero ${secondary ? 'compact' : ''}">
-      <div class="hero-icon">${ICON.dumbbell}</div>
-      <p class="eyebrow">${secondary ? 'Or' : 'Today'} · Gym</p>
-      <h2>${WORKOUTS[letter].name}</h2>
-      <p class="muted">${esc(WORKOUTS[letter].subtitle)} · about ${estimateMinutes(gymItems)} min · ${gymItems.length} steps</p>
-      ${secondary ? '' : `<ol class="mini-list">${gymItems.filter((t) => t.kind === 'strength' || t.kind === 'timed' || t.kind === 'core').map((t) => `<li>${esc(exName(t.id, t.useSwap))}</li>`).join('')}</ol>`}
-      <button class="btn ${secondary ? 'secondary' : 'primary'} block" data-action="start-gym" data-letter="${letter}" data-week="${week}">Start ${WORKOUTS[letter].name}</button>
-    </section>`;
-  const swimCard = (secondary) => `<section class="card hero swim ${secondary ? 'compact' : ''}">
-      <div class="hero-icon">${ICON.wave}</div>
-      <p class="eyebrow">${secondary ? 'Or' : 'Today'} · Pool</p>
-      <h2>Swim: ${esc(swimW.title)}</h2>
-      <p class="muted">About ${swimW.minutes} min, gentle pace</p>
-      <button class="btn ${secondary ? 'secondary' : 'primary swim-btn'} block" data-action="start-swim" data-week="${week}">Start swim</button>
-    </section>`;
-
-  if (doneToday.length) {
-    const l = doneToday[doneToday.length - 1];
-    return `<section class="card hero done">
-      <div class="hero-icon">${ICON.check}</div>
-      <p class="eyebrow">Today</p>
-      <h2>Done for today</h2>
-      <p class="muted">${esc(logTitle(l))} · ${l.durationMin || '–'} min${l.sessionRpe ? ` · effort ${l.sessionRpe}/10` : ''}</p>
-      <p class="small muted">Rest and recovery are part of the plan. Drink water and sleep well.</p>
-    </section>`;
-  }
-  if (type === 'gym') return gymCard(false);
-  if (type === 'swim') return swimCard(false);
-  return `<section class="card hero rest">
+  if (type === 'rest' || !ROUTINE[type]) {
+    return `<section class="card hero rest">
       <div class="hero-icon">${ICON.leaf}</div>
       <p class="eyebrow">Today</p>
       <h2>Rest day</h2>
-      <p class="muted">Recovery is when you get stronger. An easy 20 minute walk is a good idea.</p>
+      <p class="muted">Recovery is when you get stronger. An easy 20 minute walk or a gentle swim is fine. Keep both protein shakes and normal meals.</p>
       <div class="row gap wrap">
+        <button class="btn secondary" data-action="start-swim" data-week="${week}" data-short="1">Gentle swim</button>
         <button class="btn secondary" data-action="start-gym" data-letter="${letter}" data-week="${week}">Do ${WORKOUTS[letter].name}</button>
-        <button class="btn secondary" data-action="start-swim" data-week="${week}">Swim instead</button>
       </div>
     </section>`;
+  }
+  const today = ymd();
+  const day = state.days[today] || {};
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const gymDone = doneToday.some((l) => l.type === 'gym' && (l.workout === 'A' || l.workout === 'B'));
+  const lightDone = doneToday.some((l) => l.type === 'gym' && l.workout === 'L');
+  const swimDone = doneToday.some((l) => l.type === 'swim');
+  const swimW = SWIM_WEEKS[week];
+  const rows = ROUTINE[type].map((r) => {
+    let done = false, action = '', title = r.title, sub = r.sub;
+    if (r.key === 'gym') {
+      done = gymDone;
+      title = `${WORKOUTS[letter].name}`;
+      sub = `${WORKOUTS[letter].subtitle} · about ${estimateMinutes(buildWorkout(letter, week))} min`;
+      action = done ? '' : `<button class="btn primary small" data-action="start-gym" data-letter="${letter}" data-week="${week}">Start</button>`;
+    } else if (r.key === 'light') {
+      done = lightDone;
+      action = done ? '' : `<button class="btn primary small" data-action="start-gym" data-letter="L" data-week="${week}">Start</button>`;
+    } else if (r.key === 'swim') {
+      done = swimDone;
+      if (type === 'light') { title = `Swim: ${swimW.title}`; sub = `About ${swimW.minutes} min · this week's swim plan`; }
+      action = done ? '' : `<button class="btn primary swim-btn small" data-action="start-swim" data-week="${week}" ${type === 'gym' ? 'data-short="1"' : ''}>Start</button>`;
+    } else {
+      done = !!day[r.key];
+      action = `<input type="checkbox" class="tick" data-day-check="${r.key}" ${done ? 'checked' : ''} aria-label="${esc(r.title)} done">`;
+    }
+    const isNow = !done && nowMin >= toMin(r.start) && nowMin < toMin(r.end);
+    return `<li class="tl-row ${done ? 'done' : ''} ${isNow ? 'now' : ''} k-${r.key}">
+      <span class="tl-time">${fmtTime(r.start)}</span>
+      <span class="tl-dot" aria-hidden="true">${done ? ICON.check : ''}</span>
+      <span class="tl-main"><strong>${esc(title)}${isNow ? ' <em class="now-tag">Now</em>' : ''}</strong><span class="muted small">${esc(sub)}</span></span>
+      <span class="tl-act">${done && !action.startsWith('<input') ? `<span class="done-tag">${ICON.check}</span>` : action}</span>
+    </li>`;
+  }).join('');
+  const allDone = ROUTINE[type].every((r) => (r.key === 'gym' ? gymDone : r.key === 'light' ? lightDone : r.key === 'swim' ? swimDone : day[r.key]));
+  return `<section class="card hero ${type === 'light' ? 'swim' : ''} ${allDone ? 'done' : ''}">
+    <div class="hero-icon">${allDone ? ICON.check : type === 'gym' ? ICON.dumbbell : ICON.wave}</div>
+    <p class="eyebrow">Today · ${fmtTime('16:00')} – ${fmtTime('17:15')}</p>
+    <h2>${allDone ? 'Routine complete' : esc(DAY_TYPES[type].label)}</h2>
+    <ol class="timeline">${rows}</ol>
+    <p class="small muted">${esc(JACUZZI_SAFETY)}</p>
+  </section>`;
+}
+
+function shakesCard() {
+  const day = state.days[ymd()] || {};
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const row = (k) => {
+    const t = state.settings[k === 'am' ? 'shakeAm' : 'shakePm'];
+    const done = !!day['shake_' + k];
+    const due = !done && nowMin >= toMin(t);
+    return `<li class="shake ${done ? 'done' : ''} ${due ? 'due' : ''}">
+      <label class="check"><input type="checkbox" data-day-check="shake_${k}" ${done ? 'checked' : ''}>
+      <span><strong>${esc(SHAKES[k].title)}</strong> <span class="muted small">${fmtTime(t)}${due ? ' · due' : ''}</span><br><span class="small muted">${esc(SHAKES[k].what)}</span></span></label></li>`;
+  };
+  return `<section class="card"><div class="row between"><h3>Protein shakes</h3><button class="btn text small" data-action="tab" data-tab="settings">Reminder times</button></div><ul class="shakes">${row('am')}${row('pm')}</ul></section>`;
+}
+
+function mealsCard(now) {
+  const m = DIET_WEEK[now.getDay()];
+  return `<section class="card"><div class="row between"><h3>Today's meals</h3><button class="btn text small" data-action="tab" data-tab="food">Full plan</button></div>
+    <dl class="meals">
+      <div><dt>Breakfast</dt><dd>${esc(m.breakfast)}</dd></div>
+      <div><dt>Lunch</dt><dd>${esc(m.lunch)}</dd></div>
+      <div><dt>${fmtTime(SNACK_TIME)} snack</dt><dd>${esc(m.snack)}</dd></div>
+      <div><dt>Dinner</dt><dd>${esc(m.dinner)}</dd></div>
+    </dl></section>`;
+}
+
+/* ================= Food ================= */
+function renderFood() {
+  const todayIdx = new Date().getDay();
+  let html = pageHeader('Food plan', 'Simple Indian meals, mostly vegetarian, built around your 4:00 PM sessions.');
+  html += `<section class="card"><h3>Your day</h3><ol class="day-flow">
+    <li><span>${fmtTime(state.settings.shakeAm)}</span>Breakfast and morning shake</li>
+    <li><span>${fmtTime('13:00')}</span>Lunch</li>
+    <li><span>${fmtTime(SNACK_TIME)}</span>Light pre-workout snack</li>
+    <li><span>${fmtTime('16:00')}</span>Gym, swim, jacuzzi, shower</li>
+    <li><span>${fmtTime(state.settings.shakePm)}</span>Evening shake</li>
+    <li><span>${fmtTime('20:00')}</span>Dinner, at least 2 hours before bed</li>
+  </ol></section>`;
+  html += `<section class="card"><h3>Protein shakes</h3><ul class="bullets small">
+    <li><strong>Morning:</strong> ${esc(SHAKES.am.what)}.</li>
+    <li><strong>Evening:</strong> ${esc(SHAKES.pm.what)}.</li>
+    <li><strong>Rest days:</strong> keep taking both. Your muscles repair on rest days too.</li></ul></section>`;
+  html += `<h2 class="section-title">7-day menu</h2>`;
+  for (const i of [1, 2, 3, 4, 5, 6, 0]) {
+    const m = DIET_WEEK[i];
+    html += `<details class="log menu" ${i === todayIdx ? 'open' : ''}><summary><span class="log-main"><strong>${esc(m.day)}</strong>${i === todayIdx ? '<span class="muted small">Today</span>' : ''}</span></summary>
+      <div class="log-body"><dl class="meals">
+        <div><dt>Breakfast</dt><dd>${esc(m.breakfast)}</dd></div>
+        <div><dt>Lunch</dt><dd>${esc(m.lunch)}</dd></div>
+        <div><dt>Snack</dt><dd>${esc(m.snack)}</dd></div>
+        <div><dt>Dinner</dt><dd>${esc(m.dinner)}</dd></div></dl></div></details>`;
+  }
+  html += `<section class="card subtle"><h3>Simple rules</h3><ul class="bullets small">${DIET_TIPS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <p class="small muted">General guidance, not medical or dietary advice. If you have diabetes, kidney problems or high blood pressure, check portions and protein with your doctor.</p></section>`;
+  return html;
+}
+
+/* ================= Calendar reminders (.ics) =================
+ * An iPhone web app cannot schedule its own notifications without a server,
+ * so reminders are added to the phone's Calendar, which alerts reliably. */
+function buildIcs() {
+  const days = Object.keys(state.settings.schedule).map(Number).filter((d) => state.settings.schedule[d] !== 'rest');
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const start = new Date();
+  const dt = (hhmm) => `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}T${hhmm.replace(':', '')}00`;
+  const addMin = (hhmm, m) => { const t = toMin(hhmm) + m; return `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`; };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const ev = (uidKey, summary, desc, from, to, rrule) => [
+    'BEGIN:VEVENT', `UID:osho-gym-${uidKey}@rishik4123.github.io`, `DTSTAMP:${stamp}`,
+    `DTSTART:${dt(from)}`, `DTEND:${dt(to)}`, `RRULE:${rrule}`, `SUMMARY:${summary}`, `DESCRIPTION:${desc}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${summary}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'
+  ].join('\r\n');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Osho Gym Guide//EN', 'CALSCALE:GREGORIAN',
+    ev('shake-am', 'Morning protein shake', SHAKES.am.what.replace(/,/g, '\\,'), state.settings.shakeAm, addMin(state.settings.shakeAm, 10), 'FREQ=DAILY'),
+    ev('shake-pm', 'Evening protein shake', SHAKES.pm.what.replace(/,/g, '\\,'), state.settings.shakePm, addMin(state.settings.shakePm, 10), 'FREQ=DAILY')];
+  if (days.length) lines.push(ev('session', 'Gym + swim at Osho', 'Workout\\, swim\\, jacuzzi\\, shower. Open Osho Gym Guide.', '16:00', '17:15', `FREQ=WEEKLY;BYDAY=${days.map((d) => BY[d]).join(',')}`));
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
 }
 
 function needsBackup() {
@@ -635,7 +745,7 @@ function needsBackup() {
 }
 
 function logTitle(l) {
-  if (l.type === 'swim') return 'Swim';
+  if (l.type === 'swim') return l.short ? 'Easy swim' : 'Swim';
   if (l.workout) return WORKOUTS[l.workout].name;
   return `Week ${l.planWeek} session`;
 }
@@ -686,7 +796,7 @@ function renderPlan() {
   </section>`;
   html += `<section class="card subtle"><h3>How the plan moves forward</h3>
     <ul class="bullets small">
-      <li>Finish ${SESSIONS_PER_WEEK} sessions in a plan week, at least ${GYM_PER_WEEK} of them in the gym.</li>
+      <li>Finish ${GYM_PER_WEEK} gym workouts (A or B) in a plan week. Swims and light days count towards your effort average.</li>
       <li>Average effort 6 or less: move up a week. 7 to 8: repeat the week. Above 8: step back.</li>
       <li>Pain flagged twice in a week, or a break of more than ${GAP_DAYS} days, steps the plan back one week.</li>
       <li>Every 8th week is a lighter recovery week (marked R), so your body can absorb the work before the next phase.</li>
@@ -816,7 +926,7 @@ function setSummary(e) {
 function renderSettings() {
   const s = state.settings;
   let html = pageHeader('Settings');
-  html += `<section class="card"><h3>Training days</h3><p class="muted small">Tap a day to switch between rest, gym and swim. Aim for 2 gym days and 1 swim day with rest in between.</p>
+  html += `<section class="card"><h3>Training days</h3><p class="muted small">Tap a day to switch between gym + swim, light + swim and rest. Avoid two gym days in a row so your muscles can recover.</p>
     <div class="schedule">${DAY_ORDER.map((d) => scheduleBtn(d)).join('')}</div></section>`;
   html += `<section class="card list">
     ${toggleRow('sound', 'Timer sounds', 'Beeps for the last 3 seconds and when time is up.', s.sound)}
@@ -831,6 +941,13 @@ function renderSettings() {
       <output aria-live="polite">Week ${state.plan.week}</output>
       <button class="icon-btn" data-action="week-adjust" data-delta="1" aria-label="Next week" ${state.plan.week >= TOTAL_WEEKS ? 'disabled' : ''}>${ICON.plus}</button>
     </div></section>`;
+  html += `<section class="card"><h3>Reminders</h3>
+    <div class="grid2">
+      <label class="field"><span class="label">Morning shake</span><input type="time" value="${esc(state.settings.shakeAm)}" data-setting="shakeAm"></label>
+      <label class="field"><span class="label">Evening shake</span><input type="time" value="${esc(state.settings.shakePm)}" data-setting="shakePm"></label>
+    </div>
+    <p class="muted small">A web app on iPhone can't send its own alerts when it is closed. Tap below to add daily shake reminders and your 4:00 PM session to the iPhone Calendar, which will alert you. Add them again if you change the times or days.</p>
+    <button class="btn primary block" data-action="add-calendar">Add reminders to Calendar</button></section>`;
   html += `<section class="card"><h3>Backup</h3><p class="muted small">${state.lastBackupAt ? `Last backup ${new Date(state.lastBackupAt).toLocaleDateString()}.` : 'No backup yet.'} Data is stored only on this phone${storageOk ? '' : ' (saving is currently failing)'}.</p>
     <div class="btn-grid">
       <button class="btn secondary" data-action="export-json">Save backup</button>
@@ -849,8 +966,8 @@ function renderSettings() {
 
 function scheduleBtn(d) {
   const t = state.settings.schedule[d] || 'rest';
-  const label = { rest: 'Rest', gym: 'Gym', swim: 'Swim' }[t];
-  return `<button class="day t-${t}" data-action="cycle-day" data-day="${d}" aria-label="${DAY_LONG[d]}: ${label}. Tap to change."><span>${DAY_SHORT[d]}</span><i aria-hidden="true">${t === 'gym' ? ICON.dumbbell : t === 'swim' ? ICON.wave : ''}</i><small>${label}</small></button>`;
+  const info = DAY_TYPES[t] || DAY_TYPES.rest;
+  return `<button class="day t-${t}" data-action="cycle-day" data-day="${d}" aria-label="${DAY_LONG[d]}: ${info.label}. Tap to change."><span>${DAY_SHORT[d]}</span><i aria-hidden="true">${t === 'gym' ? ICON.dumbbell : t === 'light' ? ICON.wave : ''}</i><small>${info.short}</small></button>`;
 }
 
 function toggleRow(key, title, sub, on, disabled) {
@@ -897,7 +1014,7 @@ function renderOnboarding() {
       </div>`;
     footer = `<button class="btn primary block" data-action="ob-next" ${ob.pp === null ? 'disabled' : ''}>Continue</button>`;
   } else {
-    body = `<h2>Your training days</h2><p class="muted">Tap a day to cycle between rest, gym and swim. We suggest two gym days and one swim, with a rest day between.</p>
+    body = `<h2>Your training days</h2><p class="muted">Each training day runs 4:00 to 5:15 PM. Gym days: workout, short swim, jacuzzi, shower. Light days: easy cardio and core, a longer swim, jacuzzi, shower. Tap a day to change it.</p>
       <div class="schedule">${DAY_ORDER.map((d) => scheduleBtn(d)).join('')}</div>
       <div class="card subtle"><p class="small"><strong>Before every session:</strong> ${esc(STOP_SIGNS)}</p></div>`;
     footer = `<button class="btn primary block" data-action="ob-finish">Start my plan</button>`;
@@ -927,10 +1044,10 @@ function startGym(letter, week) {
   openSession();
 }
 
-function startSwim(week) {
+function startSwim(week, short) {
   if (state.active) { toast('Finish or end the current session first.'); openSession(); return; }
-  const S = SWIM_WEEKS[week];
-  state.active = { id: uid(), type: 'swim', planWeek: week, run: state.plan.run, startedAt: Date.now(), steps: S.steps.map(() => false), sw: { running: false, acc: 0, since: null } };
+  const S = short ? SHORT_SWIM : SWIM_WEEKS[week];
+  state.active = { id: uid(), type: 'swim', short: !!short, planWeek: week, run: state.plan.run, startedAt: Date.now(), steps: S.steps.map(() => false), sw: { running: false, acc: 0, since: null } };
   save();
   openSession();
 }
@@ -1101,7 +1218,7 @@ function swimElapsed(a) {
 }
 
 function renderSwimRun(a) {
-  const S = SWIM_WEEKS[a.planWeek];
+  const S = a.short ? SHORT_SWIM : SWIM_WEEKS[a.planWeek];
   const sw = a.sw;
   return `<div class="session swim">
     ${sessionHeader(`Swim · Week ${a.planWeek}`)}
@@ -1196,6 +1313,7 @@ function saveSession() {
     });
   } else {
     setsDone = a.steps.filter(Boolean).length;
+    log.short = !!a.short;
     log.swim = { meters: f.meters ? Number(f.meters) : null, stepsDone: setsDone, stepsTotal: a.steps.length };
   }
   state.logs.push(log);
@@ -1257,9 +1375,9 @@ function announce(msg) {
 }
 
 /* ================= Backup ================= */
-async function shareOrDownload(filename, text, mime) {
+async function shareOrDownload(filename, text, mime, noShare) {
   const blob = new Blob([text], { type: mime });
-  try {
+  if (!noShare) try {
     const file = new File([blob], filename, { type: mime });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: filename });
@@ -1322,7 +1440,8 @@ const actions = {
   'dismiss-decision': () => { if (state.plan.lastDecision) state.plan.lastDecision.seen = true; save(); render(); },
   'resume': () => openSession(),
   'start-gym': (el) => startGym(el.dataset.letter, Number(el.dataset.week)),
-  'start-swim': (el) => startSwim(Number(el.dataset.week)),
+  'start-swim': (el) => startSwim(Number(el.dataset.week), el.dataset.short === '1'),
+  'add-calendar': async () => { await shareOrDownload('osho-gym-reminders.ics', buildIcs(), 'text/calendar', true); toast('Open the file and tap Add All to add the reminders to Calendar'); },
   'plan-week': (el) => { ui.planView = Number(el.dataset.week); render(); },
   'ex-info': (el) => showExerciseInfo(el.dataset.id, el.dataset.swap === '1'),
 
@@ -1395,7 +1514,7 @@ const actions = {
   // Settings
   'cycle-day': (el) => {
     const d = Number(el.dataset.day);
-    const order = ['rest', 'gym', 'swim'];
+    const order = ['rest', 'gym', 'light'];
     const cur = state.settings.schedule[d] || 'rest';
     const nxt = order[(order.indexOf(cur) + 1) % order.length];
     if (nxt === 'rest') delete state.settings.schedule[d]; else state.settings.schedule[d] = nxt;
@@ -1458,6 +1577,7 @@ document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.matches('[data-setting]')) {
     const key = t.dataset.setting;
+    if (t.type === 'time' && !/^\d\d:\d\d$/.test(t.value)) { t.value = state.settings[key]; return; }
     state.settings[key] = t.type === 'checkbox' ? t.checked : t.value;
     save();
     if (key === 'theme') applyTheme();
@@ -1469,6 +1589,13 @@ document.addEventListener('change', (e) => {
     const s = curItem().sets[Number(t.dataset.load)];
     s.load = t.value === '' ? null : Number(t.value);
     save();
+    return;
+  }
+  if (t.matches('[data-day-check]')) {
+    dayState()[t.dataset.dayCheck] = t.checked;
+    save();
+    if (t.checked) toast('Nice, ticked off');
+    render();
     return;
   }
   if (t.matches('[data-swim-step]') && state.active) {

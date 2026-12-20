@@ -501,3 +501,38 @@ dialog#sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 .phase.current .phase-num { background: var(--accent); color: var(--on-accent); }
 .phase.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .phase-goal p:last-child { margin-bottom: 0; }
+
+/* ---------- Daily routine timeline ---------- */
+.timeline { list-style: none; padding: 0; margin: 0.9rem 0 0.5rem; position: relative; }
+.tl-row { display: grid; grid-template-columns: 4.3rem 1.5rem 1fr auto; align-items: center; gap: 0.5rem; padding: 0.55rem 0; position: relative; }
+.tl-row + .tl-row::before { content: ""; position: absolute; left: calc(4.3rem + 0.5rem + 0.72rem); top: -0.6rem; height: 1.2rem; width: 2px; background: var(--line); }
+.tl-time { font-size: 0.8rem; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-dot { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid var(--line); background: var(--surface-2); display: grid; place-items: center; }
+.tl-dot svg { width: 0.85rem; height: 0.85rem; stroke-width: 3; }
+.tl-row.done .tl-dot { background: var(--good); border-color: var(--good); color: var(--bg); }
+.tl-row.now .tl-dot { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.tl-main { display: flex; flex-direction: column; min-width: 0; }
+.tl-row.done .tl-main strong { color: var(--muted); }
+.now-tag { font-style: normal; font-size: 0.7rem; font-weight: 750; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 0.05rem 0.35rem; margin-left: 0.25rem; vertical-align: middle; }
+.tl-act .btn.small { min-height: 38px; padding: 0.35rem 0.85rem; }
+.tick { width: 26px; height: 26px; accent-color: var(--good); margin: 0 0.4rem; }
+.shakes { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.shake { border-top: 1px solid var(--line); }
+.shake:first-child { border-top: 0; }
+.shake.due strong { color: var(--accent); }
+.shake.done strong { color: var(--muted); text-decoration: line-through; }
+.meals { margin: 0.6rem 0 0; display: grid; gap: 0.55rem; }
+.meals div { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.6rem; }
+.meals dt { font-size: 0.78rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding-top: 0.1rem; }
+.meals dd { margin: 0; font-size: 0.95rem; }
+.log.menu .log-body { padding: 0 0.9rem 0.9rem; }
+.day-flow { list-style: none; padding: 0; margin: 0.6rem 0 0; }
+.day-flow li { display: grid; grid-template-columns: 5.2rem 1fr; padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.day-flow li:last-child { border-bottom: 0; }
+.day-flow span { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+input[type="time"] { font: inherit; font-size: 1.05rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 0.55rem 0.75rem; min-height: 48px; width: 100%; }
+.day.t-light { background: var(--swim-soft); border-color: var(--swim); color: var(--text); }
+.day.t-light i { color: var(--swim); }
+.week-strip .t-light i { color: var(--swim); }
+.tabbar button span { white-space: nowrap; }
+.now-tag { align-self: flex-start; display: inline-block; }
