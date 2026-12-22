@@ -474,6 +474,7 @@ const ICON = {
   alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4.5M12 17.5v.5"/></svg>',
   minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>',
   flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.8 3.2-5.6 3.6-9.8 2.6 1.6 4 3.7 4.3 6 .9-.7 1.5-1.8 1.6-3 2 1.7 3.5 4.1 3.5 6.8 0 3.5-2.5 6.2-6.5 6.2z"/></svg>'
 };
 
@@ -1130,8 +1131,10 @@ function renderGymRun(a) {
       <p class="eyebrow">Step ${a.idx + 1} of ${n} · ${esc(it.useSwap ? 'Floor' : ex.equip)}</p>
       <h2 tabindex="-1">${esc(name)}</h2>
       <p class="target">${esc(targetText(it))}</p>
-      ${it.suggestion ? `<div class="hint ${it.suggestion.tone}">${it.suggestion.tone === 'up' ? ICON.flame : ICON.info}<p>${esc(it.suggestion.text)}</p></div>` : ''}
+      ${it.suggestion ? weightBanner(it.suggestion, ex) : ''}
+      ${!it.useSwap && ex.video ? watchFormButton(ex.video, name) : ''}
       <details class="howto" ${first ? 'open' : ''}><summary>How to do it</summary><ul>${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        ${!it.useSwap ? mistakesBlock(ex) : ''}
         ${ex.swap && !it.useSwap ? `<p class="small muted">Machine busy or uncomfortable? Do: ${esc(ex.swap)}.</p>` : ''}</details>
       ${body}
       <button class="btn text small ${it.pain ? 'danger' : ''}" data-action="toggle-pain" aria-pressed="${it.pain}">${it.pain ? 'Pain noted. Stop this exercise or switch to the easier option.' : 'Something hurt?'}</button>
@@ -1227,6 +1230,7 @@ function renderSwimRun(a) {
       <h2 tabindex="-1">${esc(S.title)}</h2>
       <div class="stopwatch"><span class="big-time" role="timer" data-elapsed>${fmtClock(swimElapsed(a))}</span>
         <button class="btn ${sw.running ? 'secondary' : 'primary swim-btn'} big" data-action="swim-toggle">${sw.running ? 'Pause' : sw.acc ? 'Resume' : 'Start stopwatch'}</button></div>
+      ${watchFormButton('videos/swimming.mp4', 'Swimming')}
       <ol class="checklist">${S.steps.map((s, i) => `<li><label class="check"><input type="checkbox" data-swim-step="${i}" ${a.steps[i] ? 'checked' : ''}><span>${esc(s)}</span></label></li>`).join('')}</ol>
       <div class="banner warn small">${ICON.alert}<p>Swim only with a lifeguard on duty. Stand up and rest at any time. Breathlessness in the water is a signal to stop.</p></div>
     </main>
@@ -1331,6 +1335,68 @@ function saveSession() {
   setTimeout(() => $('#overlay h2')?.focus(), 50);
 }
 
+/* ================= Form guidance: weight banner, mistakes, video modal ================= */
+function weightBanner(sug, ex) {
+  const labels = { up: 'Go up: next weight', down: 'Go lighter', same: 'Suggested weight', info: 'Weight guide' };
+  const unit = ex.unit === 'kg' ? 'kg' : 'lb';
+  const big = sug.load !== null && sug.load !== undefined
+    ? `<span class="weight-big">${esc(String(sug.load))}<small>${unit}</small></span>` : '';
+  return `<div class="weight-banner ${esc(sug.tone)}" role="note" aria-label="Weight suggestion">
+      <span class="weight-icon">${sug.tone === 'up' ? ICON.flame : ICON.info}</span>
+      <div class="weight-text"><p class="eyebrow">${esc(labels[sug.tone] || 'Weight suggestion')}</p>${big}<p>${esc(sug.text)}</p></div></div>`;
+}
+
+function mistakesBlock(ex) {
+  if (!Array.isArray(ex.mistakes) || !ex.mistakes.length) return '';
+  return `<div class="mistakes"><p class="mistakes-title">${ICON.alert} Common mistakes</p><ul>${ex.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>`;
+}
+
+function watchFormButton(src, title) {
+  return `<button type="button" class="btn secondary small watch-form" data-action="watch-form" data-src="${esc(src)}" data-title="${esc(title || 'Exercise')}">${ICON.play} Watch form</button>`;
+}
+
+let videoReturnFocus = null;
+function videoDialog() {
+  let dlg = $('#video-modal');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'video-modal';
+  dlg.setAttribute('aria-labelledby', 'video-title');
+  document.body.appendChild(dlg);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeVideo(); }); // backdrop
+  dlg.addEventListener('close', resetVideo);
+  return dlg;
+}
+
+function resetVideo() {
+  const v = $('#video-modal video');
+  if (v) { v.pause(); try { v.currentTime = 0; } catch (_) { /* not loaded yet */ } }
+  if (videoReturnFocus && document.contains(videoReturnFocus)) { try { videoReturnFocus.focus({ preventScroll: true }); } catch (_) { /* ignore */ } }
+  videoReturnFocus = null;
+}
+
+function openVideo(src, title) {
+  if (!src || !/^(\.\/)?videos\/[\w-]+\.mp4$/.test(src)) return;
+  const dlg = videoDialog();
+  videoReturnFocus = document.activeElement;
+  dlg.innerHTML = `<div class="video-inner">
+      <div class="video-head"><h2 id="video-title">${esc(title || 'Exercise')} · form</h2>
+        <button type="button" class="icon-btn" data-action="close-video" aria-label="Close video">${ICON.close}</button></div>
+      <video src="${esc(src)}" controls playsinline webkit-playsinline preload="metadata" loop></video>
+      <p class="small muted video-note">Watch the movement, then match your own pace. Close to go back to your session.</p></div>`;
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  const v = dlg.querySelector('video');
+  const p = v && v.play();
+  if (p && p.catch) p.catch(() => { /* autoplay blocked: the user taps play */ });
+}
+
+function closeVideo() {
+  const dlg = $('#video-modal');
+  if (!dlg) return;
+  resetVideo();
+  if (dlg.open) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+}
+
 /* ================= Sheet (modal dialog) ================= */
 let sheetActions = [];
 function openSheet({ title, text, actions }) {
@@ -1354,6 +1420,8 @@ function showExerciseInfo(id, useSwap) {
   dlg.innerHTML = `<div class="sheet-inner"><p class="eyebrow">${esc(useSwap ? 'Floor' : ex.equip)}</p><h2 id="sheet-title">${esc(exName(id, useSwap))}</h2>
     <ul class="bullets">${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     ${ex.steps ? `<ol class="steps">${ex.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${!useSwap ? mistakesBlock(ex) : ''}
+    ${!useSwap && ex.video ? watchFormButton(ex.video, exName(id, useSwap)) : ''}
     ${ex.swap && !useSwap ? `<p class="small muted">Alternative: ${esc(ex.swap)}</p>` : ''}
     <div class="sheet-actions"><button type="button" class="btn primary block" data-sheet="0">Close</button></div></div>`;
   dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
@@ -1444,6 +1512,8 @@ const actions = {
   'add-calendar': async () => { await shareOrDownload('osho-gym-reminders.ics', buildIcs(), 'text/calendar', true); toast('Open the file and tap Add All to add the reminders to Calendar'); },
   'plan-week': (el) => { ui.planView = Number(el.dataset.week); render(); },
   'ex-info': (el) => showExerciseInfo(el.dataset.id, el.dataset.swap === '1'),
+  'watch-form': (el) => openVideo(el.dataset.src, el.dataset.title),
+  'close-video': () => closeVideo(),
 
   // Session navigation
   'goto': (el) => { const a = state.active; if (timer.kind && timer.kind !== 'rest') stopTimer(); a.idx = Number(el.dataset.idx); save(); renderOverlay(); },

@@ -536,3 +536,43 @@ input[type="time"] { font: inherit; font-size: 1.05rem; color: var(--text); back
 .week-strip .t-light i { color: var(--swim); }
 .tabbar button span { white-space: nowrap; }
 .now-tag { align-self: flex-start; display: inline-block; }
+
+/* ---------- Form guidance: weight banner, mistakes, Watch form, video modal ---------- */
+.weight-banner {
+  display: flex; gap: 0.8rem; align-items: flex-start;
+  margin: 0.9rem 0 0.6rem; padding: 0.9rem 1rem;
+  border-radius: var(--radius); border: 2px solid var(--accent);
+  background: var(--accent-soft); box-shadow: var(--shadow);
+}
+.weight-icon { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+.weight-icon svg { width: 1.4rem; height: 1.4rem; }
+.weight-text { flex: 1; min-width: 0; }
+.weight-banner .eyebrow { margin: 0; color: var(--accent); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; }
+.weight-big { display: block; font-size: 2.3rem; line-height: 1.05; font-weight: 800; margin: 0.2rem 0 0.3rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.weight-big small { font-size: 1rem; font-weight: 700; margin-left: 0.25rem; color: var(--muted); }
+.weight-text p:last-child { margin: 0; font-size: 0.95rem; }
+.weight-banner.down { border-color: var(--warn); background: var(--warn-soft); }
+.weight-banner.down .weight-icon { background: var(--warn); color: var(--bg); }
+.weight-banner.down .eyebrow { color: var(--warn); }
+.weight-banner.same, .weight-banner.info { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+
+.watch-form { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.4rem 0 0.5rem; border-color: var(--accent); color: var(--accent); }
+.watch-form svg { width: 1.2rem; height: 1.2rem; }
+
+.mistakes { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); background: var(--warn-soft); }
+.mistakes-title { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.3rem; font-weight: 700; color: var(--warn); }
+.mistakes-title svg { width: 1.1rem; height: 1.1rem; }
+.mistakes ul { margin: 0; padding-left: 1.2rem; }
+.mistakes li { padding: 0.1rem 0; }
+.sheet-inner .watch-form { margin-top: 0.75rem; }
+
+dialog#video-modal {
+  border: 0; padding: 0; margin: auto; width: min(94vw, 720px); max-height: 92vh;
+  color: var(--text); background: var(--surface); border-radius: 20px; box-shadow: var(--shadow);
+}
+dialog#video-modal::backdrop { background: rgba(0, 0, 0, 0.75); }
+.video-inner { padding: 0.9rem 0.9rem calc(0.9rem + var(--safe-b)); }
+.video-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
+.video-head h2 { margin: 0; font-size: 1.1rem; }
+#video-modal video { display: block; width: 100%; max-height: 72vh; border-radius: 12px; background: #000; }
+.video-note { margin: 0.6rem 0 0; }

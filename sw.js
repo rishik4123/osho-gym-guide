@@ -1,7 +1,7 @@
 /* Osho Gym Guide service worker.
  * Bump VERSION on every release: the browser sees a changed sw.js, installs the
  * new cache in the background, and the app shows an "Update" banner. */
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 const CACHE = `osho-gym-${VERSION}`;
 const ASSETS = [
   './',
@@ -13,8 +13,45 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  // Form demonstration videos (offline playback)
+  './videos/chest-press.mp4',
+  './videos/goblet-squat.mp4',
+  './videos/lat-pulldown.mp4',
+  './videos/pp-bridge.mp4',
+  './videos/pp-squat.mp4',
+  './videos/seated-row.mp4',
+  './videos/swimming.mp4'
 ];
+
+/* <video> (especially iPhone Safari) asks for byte ranges. The Cache API stores
+ * whole files, so build a 206 Partial Content reply from the cached copy. */
+async function rangeResponse(req, cached) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m || (m[1] === '' && m[2] === '')) return cached;
+  const buf = await cached.arrayBuffer();
+  const size = buf.byteLength;
+  let start, end;
+  if (m[1] === '') { // suffix range: last N bytes
+    start = Math.max(0, size - Number(m[2])); end = size - 1;
+  } else {
+    start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  const body = buf.slice(start, end + 1);
+  return new Response(body, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': cached.headers.get('Content-Type') || 'video/mp4',
+      'Content-Length': String(body.byteLength),
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
@@ -47,7 +84,7 @@ self.addEventListener('fetch', (event) => {
   // Everything else: cache first, then network (and keep a copy).
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
+      if (cached) return req.headers.has('range') ? rangeResponse(req, cached) : cached;
       return fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') {
           const copy = res.clone();

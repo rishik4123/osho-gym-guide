@@ -47,6 +47,8 @@ const EXERCISES = {
       'Breathe out as you push, in as you return. Do not hold your breath.',
       'Two seconds out, two seconds back. Do not let the stack slam.'
     ],
+    mistakes: ['Elbows flared too wide', 'Hard lockout of elbows', 'Arching the lower back', 'Letting the stack slam'],
+    video: 'videos/chest-press.mp4',
     swap: 'Push-ups against a bench'
   },
   'lat-pulldown': {
@@ -59,6 +61,8 @@ const EXERCISES = {
       'Lead with the elbows down and back; do not pull behind the neck.',
       'Breathe out as you pull.'
     ],
+    mistakes: ['Pulling behind the neck', 'Swinging the body', 'Using too much weight and losing form'],
+    video: 'videos/lat-pulldown.mp4',
     swap: 'Seated row'
   },
   'seated-row': {
@@ -71,6 +75,8 @@ const EXERCISES = {
       'Do not rock your back to move the weight.',
       'Breathe out as you pull.'
     ],
+    mistakes: ['Rocking the torso', 'Shrugging shoulders', 'Not squeezing shoulder blades'],
+    video: 'videos/seated-row.mp4',
     swap: 'One-arm dumbbell row with a hand on a bench'
   },
   'shoulder-press': {
@@ -137,6 +143,8 @@ const EXERCISES = {
       'Sit back and down to touch the bench lightly, then stand.',
       'Chest up, knees over toes, heels down. Breathe out as you stand.'
     ],
+    mistakes: ['Knees caving in', 'Heels rising', 'Rounding the back', 'Going too deep too soon'],
+    video: 'videos/goblet-squat.mp4',
     swap: 'Sit-to-stand from a bench'
   },
   'db-rdl': {
@@ -161,6 +169,8 @@ const EXERCISES = {
       'Weight through mid-foot. Keep breathing normally.',
       'Step off at once if you feel dizzy or unwell.'
     ],
+    mistakes: ['Locking the knees', 'High vibration setting', 'Leaning far forward', 'Holding breath'],
+    video: 'videos/pp-squat.mp4',
     swap: 'Wall sit, half depth',
     powerPlate: true
   },
@@ -173,6 +183,8 @@ const EXERCISES = {
       'Lift your hips until knees, hips and shoulders line up; squeeze the glutes.',
       'Keep your spine neutral; do not over-arch.'
     ],
+    mistakes: ['Over-arching the lower back', 'Not squeezing glutes', 'Heels slipping'],
+    video: 'videos/pp-bridge.mp4',
     swap: 'Glute bridge on the floor',
     powerPlate: true
   },
@@ -620,3 +632,4 @@ const EQUIPMENT = [
   { name: 'Hex dumbbells', use: 'Goblet squat, Romanian deadlift, carries and split squats.' },
   { name: 'Olympic-sized pool', use: 'Weekly swim, from water walking in week 1 to a 1 km swim test in week 52.' }
 ];
+
