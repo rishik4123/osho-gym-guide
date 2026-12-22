@@ -1,7 +1,7 @@
 /* Osho Gym Guide service worker.
  * Bump VERSION on every release: the browser sees a changed sw.js, installs the
  * new cache in the background, and the app shows an "Update" banner. */
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const CACHE = `osho-gym-${VERSION}`;
 const ASSETS = [
   './',

@@ -14,6 +14,7 @@ Live app: https://rishik4123.github.io/osho-gym-guide/
 - **Safety first.** A health check (PAR-Q style) and Power Plate check on first launch, stop signs on every screen, pain flags, and floor swaps for every Power Plate exercise.
 - **Progress.** Sessions per week, effort trend, strength table (first, latest, best), weekly streak and full history.
 - **Your data stays on the phone.** Backup and restore (JSON), CSV export for spreadsheets, and a reminder to back up every few weeks.
+- **Form videos.** A **Watch form** button on chest press, lat pulldown, seated row, goblet squat, both Power Plate moves and the swim opens a short silent looping clip, with a Common mistakes list under the steps. The weight to use today is shown in a large banner.
 - **Offline and installable.** Service worker caches everything; a banner offers new versions when they are published.
 
 ## Install on your phone
@@ -36,13 +37,15 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 | `js/app.js` | State, progression, timers, sessions, rendering, backup |
 | `sw.js` | Offline cache and update flow |
 | `manifest.json` | Install metadata |
+| `videos/` | Form clips: 640 px wide, silent H.264, about 1 MB in total, all cached for offline use |
 | `icons/` | App icons (192, 512, maskable 512, Apple touch 180) |
 
 ## Releasing a change
 
 1. Edit the files.
 2. Bump `VERSION` in `sw.js` and `APP_VERSION` in `js/app.js` to the same value.
-3. Push to `main`. Open phones will show **A new version is ready → Update**.
+3. New form video? Keep it short and small (`ffmpeg -i in.mp4 -an -vf scale=640:-2 -crf 30 -movflags +faststart out.mp4`), set `video` on the exercise in `js/data.js`, and add it to `ASSETS` in `sw.js`.
+4. Push to `main`. Open phones will show **A new version is ready → Update**.
 
 ## Disclaimer
 
