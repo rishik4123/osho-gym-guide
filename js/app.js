@@ -3,7 +3,7 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.1';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
 const SESSIONS_PER_WEEK = 3;      // weekly target used for streaks and charts
@@ -1382,7 +1382,7 @@ function openVideo(src, title) {
   dlg.innerHTML = `<div class="video-inner">
       <div class="video-head"><h2 id="video-title">${esc(title || 'Exercise')} · form</h2>
         <button type="button" class="icon-btn" data-action="close-video" aria-label="Close video">${ICON.close}</button></div>
-      <video src="${esc(src)}" controls playsinline webkit-playsinline preload="metadata" loop></video>
+      <video src="${esc(src)}" controls playsinline webkit-playsinline preload="metadata" muted loop></video>
       <p class="small muted video-note">Watch the movement, then match your own pace. Close to go back to your session.</p></div>`;
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   const v = dlg.querySelector('video');
