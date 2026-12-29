@@ -3,7 +3,7 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.4.0';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
 const SESSIONS_PER_WEEK = 3;      // weekly target used for streaks and charts
@@ -42,7 +42,8 @@ const DEFAULT_STATE = () => ({
     sound: true,
     vibrate: true,
     theme: 'auto',
-    skipPowerPlate: false
+    skipPowerPlate: false,
+    body3d: 'male'
   },
   plan: { week: 1, run: 1, startedAt: ymd(), lastDecision: null, blocksCompleted: 0, gapHandled: null },
   logs: [],
@@ -793,6 +794,7 @@ function renderPlan() {
     <div class="row between"><div><h3>Swim: ${esc(S.title)}</h3><p class="muted small">About ${S.minutes} min</p></div>
     <button class="btn small secondary" data-action="start-swim" data-week="${wk}">Start</button></div>
     <ol class="steps">${S.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${guideButton('swim', 'Swimming')}
     <p class="small muted">Swim only when a lifeguard is on duty. Stay in your depth until you are confident.</p>
   </section>`;
   html += `<section class="card subtle"><h3>How the plan moves forward</h3>
@@ -955,12 +957,15 @@ function renderSettings() {
       <button class="btn secondary" data-action="import">Restore backup</button>
       <button class="btn secondary" data-action="export-csv">Export CSV</button>
     </div></section>`;
+  html += `<section class="card"><h3>3D guides</h3><p class="muted small" id="offline3d">${esc(offline3dText())}</p>
+    <button class="btn secondary block" data-action="save-3d">Check and save for offline</button></section>`;
   html += `<section class="card"><h3>Safety</h3>
     <p class="small">${esc(STOP_SIGNS)}</p>
     <details class="plain"><summary>Power Plate: who should not use it</summary><ul class="bullets small">${POWER_PLATE_CAUTIONS.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></details>
     <button class="btn secondary block" data-action="redo-health">Review health check</button></section>`;
   html += `<section class="card"><h3>Equipment at Osho Gymnasium</h3><ul class="equip">${EQUIPMENT.map((e) => `<li><strong>${esc(e.name)}</strong><span class="muted small">${esc(e.use)}</span></li>`).join('')}</ul></section>`;
   html += `<section class="card subtle"><h3>About</h3><p class="small muted">Osho Gym Guide ${APP_VERSION}. Works offline. All data stays on this device. This app gives general fitness guidance and is not medical advice.</p>
+    <details class="plain"><summary>3D guide credits</summary><p class="small muted">3D exercises and bodies © 2026 Mustafa Cihat Aykaş. Gym machines © 2026 devteamdrew (gym3d). three.js © its authors. All used under the MIT License: <a href="models/LICENSES.txt" target="_blank" rel="noopener">full text</a>.</p></details>
     <button class="btn text danger small" data-action="reset">Erase all data</button></section>`;
   return html;
 }
@@ -1132,10 +1137,11 @@ function renderGymRun(a) {
       <h2 tabindex="-1">${esc(name)}</h2>
       <p class="target">${esc(targetText(it))}</p>
       ${it.suggestion ? weightBanner(it.suggestion, ex) : ''}
+      ${guideButton(it.useSwap ? `swap:${it.id}` : it.id, name)}
       ${!it.useSwap && ex.video ? watchFormButton(ex.video, name) : ''}
       <details class="howto" ${first ? 'open' : ''}><summary>How to do it</summary><ul>${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
         ${!it.useSwap ? mistakesBlock(ex) : ''}
-        ${ex.swap && !it.useSwap ? `<p class="small muted">Machine busy or uncomfortable? Do: ${esc(ex.swap)}.</p>` : ''}</details>
+        ${ex.swap && !it.useSwap ? `<p class="small muted">Machine busy or uncomfortable? Do: ${esc(ex.swap)}.</p>${guideButton(`swap:${it.id}`, ex.swap, 'See it in 3D')}` : ''}</details>
       ${body}
       <button class="btn text small ${it.pain ? 'danger' : ''}" data-action="toggle-pain" aria-pressed="${it.pain}">${it.pain ? 'Pain noted. Stop this exercise or switch to the easier option.' : 'Something hurt?'}</button>
       ${it.pain && ex.swap ? `<p class="small muted">Try instead: ${esc(ex.swap)}, or skip it today.</p>` : ''}
@@ -1230,7 +1236,7 @@ function renderSwimRun(a) {
       <h2 tabindex="-1">${esc(S.title)}</h2>
       <div class="stopwatch"><span class="big-time" role="timer" data-elapsed>${fmtClock(swimElapsed(a))}</span>
         <button class="btn ${sw.running ? 'secondary' : 'primary swim-btn'} big" data-action="swim-toggle">${sw.running ? 'Pause' : sw.acc ? 'Resume' : 'Start stopwatch'}</button></div>
-      ${watchFormButton('videos/swimming.mp4', 'Swimming')}
+      ${guideButton('swim', 'Swimming')}
       <ol class="checklist">${S.steps.map((s, i) => `<li><label class="check"><input type="checkbox" data-swim-step="${i}" ${a.steps[i] ? 'checked' : ''}><span>${esc(s)}</span></label></li>`).join('')}</ol>
       <div class="banner warn small">${ICON.alert}<p>Swim only with a lifeguard on duty. Stand up and rest at any time. Breathlessness in the water is a signal to stop.</p></div>
     </main>
@@ -1421,8 +1427,9 @@ function showExerciseInfo(id, useSwap) {
     <ul class="bullets">${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     ${ex.steps ? `<ol class="steps">${ex.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
     ${!useSwap ? mistakesBlock(ex) : ''}
+    ${guideButton(useSwap ? `swap:${id}` : id, exName(id, useSwap))}
     ${!useSwap && ex.video ? watchFormButton(ex.video, exName(id, useSwap)) : ''}
-    ${ex.swap && !useSwap ? `<p class="small muted">Alternative: ${esc(ex.swap)}</p>` : ''}
+    ${ex.swap && !useSwap ? `<p class="small muted">Alternative: ${esc(ex.swap)}</p>${guideButton(`swap:${id}`, ex.swap, 'See it in 3D')}` : ''}
     <div class="sheet-actions"><button type="button" class="btn primary block" data-sheet="0">Close</button></div></div>`;
   dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
 }
@@ -1514,6 +1521,7 @@ const actions = {
   'ex-info': (el) => showExerciseInfo(el.dataset.id, el.dataset.swap === '1'),
   'watch-form': (el) => openVideo(el.dataset.src, el.dataset.title),
   'close-video': () => closeVideo(),
+  ...guideActions,
 
   // Session navigation
   'goto': (el) => { const a = state.active; if (timer.kind && timer.kind !== 'rest') stopTimer(); a.idx = Number(el.dataset.idx); save(); renderOverlay(); },
@@ -1728,6 +1736,7 @@ function boot() {
     toast('You have a session in progress');
   }
   registerSW();
+  setTimeout(saveModels, 4000); // after the first screen is up
 }
 
 boot();

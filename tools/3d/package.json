@@ -1,0 +1,7 @@
+{
+  "name": "osho-gym-3d-build",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "esbuild": "^0.28.0", "three": "0.188.0" }
+}

@@ -1,13 +1,20 @@
 /* Osho Gym Guide service worker.
  * Bump VERSION on every release: the browser sees a changed sw.js, installs the
  * new cache in the background, and the app shows an "Update" banner. */
-const VERSION = '2.3.1';
+const VERSION = '2.4.0';
 const CACHE = `osho-gym-${VERSION}`;
+/* The 3D models are large and rarely change, so they live in their own cache that
+ * survives app updates. The page fills it (js/guide3d.js). Same name in both files. */
+const MODELS = 'osho3d-1';
 const ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/data.js',
+  './js/clips.js',
+  './js/guide3d.js',
+  './js/player3d.js',
+  './models/LICENSES.txt',
   './js/app.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -15,13 +22,8 @@ const ASSETS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   // Form demonstration videos (offline playback)
-  './videos/chest-press.mp4',
-  './videos/goblet-squat.mp4',
-  './videos/lat-pulldown.mp4',
   './videos/pp-bridge.mp4',
-  './videos/pp-squat.mp4',
-  './videos/seated-row.mp4',
-  './videos/swimming.mp4'
+  './videos/pp-squat.mp4'
 ];
 
 /* <video> (especially iPhone Safari) asks for byte ranges. The Cache API stores
@@ -60,7 +62,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('osho-gym') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('osho-gym') && k !== CACHE) || (k.startsWith('osho3d') && k !== MODELS)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -88,7 +90,8 @@ self.addEventListener('fetch', (event) => {
       return fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          const name = /\/models\/.+\.(bin|json|jpg)$/.test(new URL(req.url).pathname) ? MODELS : CACHE;
+          caches.open(name).then((c) => c.put(req, copy));
         }
         return res;
       });
