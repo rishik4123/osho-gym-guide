@@ -48,7 +48,6 @@ const EXERCISES = {
       'Two seconds out, two seconds back. Do not let the stack slam.'
     ],
     mistakes: ['Elbows flared too wide', 'Hard lockout of elbows', 'Arching the lower back', 'Letting the stack slam'],
-    video: 'videos/chest-press.mp4',
     swap: 'Push-ups against a bench'
   },
   'lat-pulldown': {
@@ -62,7 +61,6 @@ const EXERCISES = {
       'Breathe out as you pull.'
     ],
     mistakes: ['Pulling behind the neck', 'Swinging the body', 'Using too much weight and losing form'],
-    video: 'videos/lat-pulldown.mp4',
     swap: 'Seated row'
   },
   'seated-row': {
@@ -76,7 +74,6 @@ const EXERCISES = {
       'Breathe out as you pull.'
     ],
     mistakes: ['Rocking the torso', 'Shrugging shoulders', 'Not squeezing shoulder blades'],
-    video: 'videos/seated-row.mp4',
     swap: 'One-arm dumbbell row with a hand on a bench'
   },
   'shoulder-press': {
@@ -144,7 +141,6 @@ const EXERCISES = {
       'Chest up, knees over toes, heels down. Breathe out as you stand.'
     ],
     mistakes: ['Knees caving in', 'Heels rising', 'Rounding the back', 'Going too deep too soon'],
-    video: 'videos/goblet-squat.mp4',
     swap: 'Sit-to-stand from a bench'
   },
   'db-rdl': {
@@ -344,6 +340,78 @@ const EXERCISES = {
     cues: ['Stretch to mild tension only. Never bounce.']
   }
 };
+
+/* ---------- 3D guides ----------
+ * Which 3D movement shows each exercise. 'swap:<id>' is the easier option of that
+ * exercise. `note` says where the 3D differs from this plan. Moves that are not here
+ * have no true match: Power Plate holds, recumbent bike, neck turns, most stretches.
+ * After a change, run tools/3d/build.mjs (see README). */
+const GENERIC_MACHINE = 'The machine shown is a generic one. Set the seat and weight on the TRUE machine as in the steps.';
+const GUIDES_3D = {
+  'warmup': [{ clip: 'incline-treadmill-walk', label: 'Treadmill walk', note: 'Shown on a slope. Keep yours flat, 0–1% incline.' }],
+  'mobility': [
+    { clip: 'arm-circles-front-back', label: 'Arm circles' },
+    { clip: 'hip-hinge-drill', label: 'Hip hinge' },
+    { clip: 'bodyweight-box-squat', label: 'Sit-to-stand' },
+    { clip: 'knee-to-wall-ankle-dorsiflexion-test', label: 'Ankle rocks', note: 'Shown kneeling. Standing with your foot near the wall works the same way.' }
+  ],
+  'chest-press': [{ clip: 'machine-chest-press', label: 'Chest press', note: GENERIC_MACHINE }],
+  'lat-pulldown': [{ clip: 'wide-grip-lat-pulldown', label: 'Lat pulldown', note: GENERIC_MACHINE }],
+  'seated-row': [{ clip: 'machine-seated-cable-row', label: 'Seated row', note: GENERIC_MACHINE }],
+  'shoulder-press': [
+    { clip: 'selectorized-overhead-press-machine', label: 'Machine', note: GENERIC_MACHINE },
+    { clip: 'dumbbell-seated-overhead-press', label: 'Dumbbells' }
+  ],
+  'leg-press': [{ clip: 'machine-horizontal-leg-press', label: 'Seated leg press', note: GENERIC_MACHINE }],
+  'leg-curl': [{ clip: 'seated-leg-curl', label: 'Leg curl', note: GENERIC_MACHINE }],
+  'cable-rotation': [{ clip: 'cable-pallof-press', label: 'Anti-rotation press' }],
+  'sit-to-stand': [{ clip: 'bodyweight-box-squat', label: 'Sit-to-stand' }],
+  'goblet-squat': [{ clip: 'dumbbell-goblet-squat', label: 'Goblet squat', note: 'Shown at full depth. Stop when you lightly touch the bench behind you.' }],
+  'db-rdl': [{ clip: 'dumbbell-stiff-leg-deadlift', label: 'Romanian deadlift', note: 'Keep your knees soft and stop with the dumbbells just below the knee.' }],
+  'dead-bug': [{ clip: 'dead-bug', label: 'Dead bug' }],
+  'bird-dog': [{ clip: 'bird-dog', label: 'Bird dog' }],
+  'incline-press': [{ clip: 'incline-machine-chest-press', label: 'Incline press', note: GENERIC_MACHINE }],
+  'leg-extension': [{ clip: 'machine-leg-extension', label: 'Leg extension', note: GENERIC_MACHINE }],
+  'calf-press': [{ clip: 'calf-press', label: 'Calf press', note: 'Shown on a sloped leg press. The ankle movement is the same on the TRUE seated one.' }],
+  'biceps-curl': [{ clip: 'cable-bar-curl', label: 'Cable curl' }],
+  'triceps-pushdown': [{ clip: 'cable-bar-pushdown', label: 'Triceps pushdown' }],
+  'split-squat': [{ clip: 'dumbbell-goblet-split-squat', label: 'Split squat', note: 'Shown holding a dumbbell. Start with no weight and one hand on a rail.' }],
+  'cable-woodchop': [{ clip: 'standing-high-to-low-cable-chop', label: 'Woodchop' }],
+  'farmer-carry': [{ clip: 'dumbbell-farmer-carry', label: 'Farmer carry' }],
+  'cardio': [
+    { clip: 'elliptical', label: 'Elliptical' },
+    { clip: 'incline-treadmill-walk', label: 'Treadmill walk' }
+  ],
+  'light-cardio': [
+    { clip: 'elliptical', label: 'Elliptical' },
+    { clip: 'incline-treadmill-walk', label: 'Treadmill walk', note: 'Shown on a slope. Keep yours flat on light days.' }
+  ],
+  'cooldown': [{ clip: 'standing-wall-shoulder-opening-stretch', label: 'Chest stretch' }],
+  'swim': [
+    { clip: 'freestyle-swim', label: 'Freestyle' },
+    { clip: 'breaststroke-swim', label: 'Breaststroke' },
+    { clip: 'backstroke-swim', label: 'Backstroke' },
+    { clip: 'swim-kick-drill', label: 'Kick with float' }
+  ],
+  'swap:chest-press': [{ clip: 'incline-push-up', label: 'Bench push-up' }],
+  'swap:seated-row': [{ clip: 'dumbbell-single-arm-row', label: 'One-arm row' }],
+  'swap:leg-curl': [{ clip: 'glute-bridge', label: 'Floor bridge' }],
+  'swap:biceps-curl': [{ clip: 'dumbbell-curl', label: 'Dumbbell curl' }],
+  'swap:triceps-pushdown': [{ clip: 'bench-dips', label: 'Bench dips', note: 'Bend your knees to make it easier.' }],
+  'swap:pp-squat': [{ clip: 'wall-sit', label: 'Wall sit', note: 'Shown with thighs level. Stay at half that depth.' }],
+  'swap:pp-bridge': [{ clip: 'glute-bridge', label: 'Floor bridge', note: 'Hold the top position for the whole time.' }]
+};
+Object.assign(GUIDES_3D, {
+  'swap:lat-pulldown': GUIDES_3D['seated-row'],
+  'swap:shoulder-press': GUIDES_3D['seated-row'],
+  'swap:leg-press': GUIDES_3D['sit-to-stand'],
+  'swap:goblet-squat': GUIDES_3D['sit-to-stand'],
+  'swap:db-rdl': GUIDES_3D['leg-curl'],
+  'swap:incline-press': GUIDES_3D['chest-press'],
+  'swap:leg-extension': GUIDES_3D['leg-press'],
+  'swap:split-squat': GUIDES_3D['goblet-squat'],
+  'swap:cable-woodchop': GUIDES_3D['cable-rotation']
+});
 
 /* ---------- The year: phases and weekly parameters ----------
  * 52 weeks in seven phases. Each 8-week phase builds for seven weeks and ends

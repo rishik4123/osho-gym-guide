@@ -14,7 +14,7 @@ Live app: https://rishik4123.github.io/osho-gym-guide/
 - **Safety first.** A health check (PAR-Q style) and Power Plate check on first launch, stop signs on every screen, pain flags, and floor swaps for every Power Plate exercise.
 - **Progress.** Sessions per week, effort trend, strength table (first, latest, best), weekly streak and full history.
 - **Your data stays on the phone.** Backup and restore (JSON), CSV export for spreadsheets, and a reminder to back up every few weeks.
-- **Form videos.** A **Watch form** button on chest press, lat pulldown, seated row, goblet squat, both Power Plate moves and the swim opens a short silent looping clip, with a Common mistakes list under the steps. The weight to use today is shown in a large banner.
+- **3D guides.** A **3D guide** button on nearly every exercise, its easier option and the swim strokes. Turn the body, slow it down, pick a muscle, and compare correct form with common mistakes, on a male or female body. Power Plate moves have no 3D match, so the squat and bridge keep their short clips. The weight to use today is shown in a large banner.
 - **Offline and installable.** Service worker caches everything; a banner offers new versions when they are published.
 
 ## Install on your phone
@@ -37,7 +37,9 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 | `js/app.js` | State, progression, timers, sessions, rendering, backup |
 | `sw.js` | Offline cache and update flow |
 | `manifest.json` | Install metadata |
-| `videos/` | Form clips: 640 px wide, silent H.264, about 1 MB in total, all cached for offline use |
+| `js/guide3d.js` | 3D viewer and saving the 3D files for offline use |
+| `js/clips.js`, `js/player3d.js`, `models/` | Made by `tools/3d/build.mjs`: movement list, 3D player, and the 3D files (about 22 MB per body; the phone saves only the chosen body) |
+| `videos/` | Power Plate form clips: 640 px wide, silent H.264, cached for offline use |
 | `icons/` | App icons (192, 512, maskable 512, Apple touch 180) |
 
 ## Releasing a change
@@ -45,7 +47,17 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 1. Edit the files.
 2. Bump `VERSION` in `sw.js` and `APP_VERSION` in `js/app.js` to the same value.
 3. New form video? Keep it short and small (`ffmpeg -i in.mp4 -an -vf scale=640:-2 -crf 30 -movflags +faststart out.mp4`), set `video` on the exercise in `js/data.js`, and add it to `ASSETS` in `sw.js`.
-4. Push to `main`. Open phones will show **A new version is ready → Update**.
+4. New or changed 3D guide? Edit `GUIDES_3D` in `js/data.js`, then rebuild (needs Node.js 22):
+   ```bash
+   git clone https://github.com/cihataykas/talktofit-3d-exercises /some/folder
+   cd tools/3d && npm install && npm run build -- /some/folder
+   ```
+   If existing files in `models/` changed, also raise the number in `MODELS` (`sw.js`) and `MODELS_CACHE` (`js/guide3d.js`) together.
+5. Push to `main`. Open phones will show **A new version is ready → Update**.
+
+## Credits
+
+3D exercises, bodies and player from [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), gym machines from [gym3d](https://github.com/devteamdrew/gym3d), and [three.js](https://threejs.org), all under the MIT License. Keep `models/LICENSES.txt` with the files.
 
 ## Disclaimer
 
