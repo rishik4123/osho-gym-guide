@@ -6,11 +6,29 @@
 
 const MODELS_CACHE = 'osho3d-1';   // same name in sw.js
 const SPEEDS_3D = [[1, '1×'], [0.5, '½×'], [0.25, '¼×']];
-const MUSCLE_NAMES = { 'Front Delts': 'Front shoulders', 'Side Delts': 'Side shoulders', 'Rear Delts': 'Rear shoulders', 'Lats': 'Side back (lats)' };
+const MUSCLE_NAMES = {
+  'Front Delts': 'Front shoulders', 'Side Delts': 'Side shoulders', 'Rear Delts': 'Rear shoulders',
+  'Lats': 'Side back (lats)', 'Upper Back': 'Upper back', 'Lower Back': 'Lower back', 'Traps': 'Upper shoulders (traps)',
+  'Core': 'Abs and core', 'Obliques': 'Side waist (obliques)', 'Glutes': 'Glutes', 'Abductors': 'Outer hips', 'Adductors': 'Inner thighs',
+  'Quads': 'Front thighs (quads)', 'Hamstrings': 'Back thighs (hamstrings)', 'Hip Flexors': 'Front of the hips', 'Tibialis': 'Shins'
+};
+const MAIN_SHARE = 0.75;   // a muscle that does at least this much of the work is a main one
+const muscleName = (m) => MUSCLE_NAMES[m] || m;
 
 function guideButton(key, title, label) {
   if (!GUIDES_3D[key]) return '';
   return `<button type="button" class="btn secondary small watch-form" data-action="guide-3d" data-guide="${esc(key)}" data-title="${esc(title)}">${ICON.play} ${esc(label || '3D guide')}</button>`;
+}
+
+/* One line for the exercise card: "Works: glutes. Helped by: abs and core." */
+function muscleLine(key) {
+  const g = (GUIDES_3D[key] || [])[0];
+  if (!g) return '';
+  const { muscles } = CLIPS_3D.clips[g.clip];
+  const names = (list) => list.map((m) => muscleName(m[0]).toLowerCase()).join(', ');
+  const main = muscles.filter((m) => m[1] >= MAIN_SHARE);
+  const rest = muscles.filter((m) => m[1] < MAIN_SHARE);
+  return `<p class="small muscle-line"><strong>Works:</strong> ${esc(names(main))}.${rest.length ? ` <strong>Helped by:</strong> ${esc(names(rest))}.` : ''}</p>`;
 }
 
 /* ================= Viewer ================= */
@@ -96,6 +114,15 @@ async function showGuide(idx) {
 
 const guideChip = (action, v, label, on) => `<button type="button" class="chip ${on ? 'selected' : ''}" data-action="${action}" data-v="${v}" aria-pressed="${on}">${esc(label)}</button>`;
 
+function muscleChips(muscles, stretch) {
+  const chips = (keep) => muscles.map((m, i) => (keep(m) ? guideChip('guide-muscle', i + 1, muscleName(m[0]), g3.muscle === i + 1) : '')).join('');
+  const all = guideChip('guide-muscle', 0, 'All', g3.muscle === 0);
+  const helpers = chips((m) => m[1] < MAIN_SHARE);
+  return `<p class="label">${stretch ? 'Muscles stretched' : 'Main muscles'}</p>
+    <div class="chips wrap">${all}${chips((m) => stretch || m[1] >= MAIN_SHARE)}</div>
+    ${helpers && !stretch ? `<p class="label">Helping muscles</p><div class="chips wrap">${helpers}</div>` : ''}`;
+}
+
 function renderGuideControls() {
   const g = g3.list[g3.idx];
   const { muscles, mistakes } = CLIPS_3D.clips[g.clip];
@@ -108,8 +135,7 @@ function renderGuideControls() {
       <button type="button" class="btn secondary small" data-action="guide-wrong">${g3.wrong ? 'See it done right' : 'See the mistake'}</button></div>`}
     <p class="label">Form</p>
     <div class="chips wrap">${guideChip('guide-mistake', -1, 'Correct', g3.mistake < 0)}${mistakes.map((m, i) => guideChip('guide-mistake', i, m[2], g3.mistake === i)).join('')}</div>
-    <p class="label">Muscles working</p>
-    <div class="chips wrap">${guideChip('guide-muscle', 0, 'All', g3.muscle === 0)}${muscles.map((m, i) => guideChip('guide-muscle', i + 1, MUSCLE_NAMES[m[0]] || m[0], g3.muscle === i + 1)).join('')}</div>` : ''}
+    ${muscleChips(muscles, g.stretch)}` : ''}
     <div class="guide-row"><span class="label">Body</span><div class="chips" role="group" aria-label="Body">${guideChip('guide-body', 'male', 'Male', body === 'male')}${guideChip('guide-body', 'female', 'Female', body === 'female')}</div></div>
     <p class="small muted">Drag to turn, pinch to zoom.</p>`;
 }
@@ -191,6 +217,10 @@ async function saveModels() {
         } catch (e) { failed = true; console.warn('3D file not saved', e); }
       }
     }));
+    if (!failed) {   // files that an update no longer uses
+      const used = new Set([...CLIPS_3D.files.male, ...CLIPS_3D.files.female].map((f) => new URL(`models/${f}`, location.href).href));
+      await Promise.all([...have].filter((u) => !used.has(u)).map((u) => cache.delete(u)));
+    }
     show3dStatus(failed ? 'partial' : 'saved');
   } catch (e) {
     console.warn('3D guides not saved', e);

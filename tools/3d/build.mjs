@@ -4,6 +4,8 @@
  *   models/         only the movements, bodies and machines the plan uses
  *
  *   git clone https://github.com/cihataykas/talktofit-3d-exercises /some/folder
+ *   cp tools/3d/osho_moves.py /some/folder/motions/sets/z_osho.py
+ *   (cd /some/folder && python3 motions/build.py set:z_osho)      our own movements; needs numpy
  *   cd tools/3d && npm install && npm run build -- /some/folder
  */
 import fs from 'node:fs'
@@ -28,7 +30,7 @@ const clips = {}
 const files = { male: new Set(), female: new Set() }
 for (const id of ids) {
   const entry = catalog.get(id)
-  if (!entry) throw new Error(`"${id}" is not in the library`)
+  if (!entry) throw new Error(`"${id}" is not in the library. For osho-* movements, run motions/build.py first (see README)`)
   clips[id] = {
     muscles: entry.muscles.map((m) => [m.name, m.share]),
     mistakes: entry.mistakes.map((m) => [m.id, m.region, m.label])
@@ -55,7 +57,8 @@ const license = (title, file) => `${title}\n\n${fs.readFileSync(file, 'utf8').tr
 fs.writeFileSync(path.join(models, 'LICENSES.txt'), [
   license('3D exercises, bodies and player: https://github.com/cihataykas/talktofit-3d-exercises', path.join(lib, 'LICENSE')),
   license('Gym machines (models/equipment/gym-*): https://github.com/devteamdrew/gym3d', path.join(lib, 'data/equipment/gym3d-LICENSE.txt')),
-  license('three.js (inside js/player3d.js): https://threejs.org', path.join(here, 'node_modules/three/LICENSE'))
+  license('three.js (inside js/player3d.js): https://threejs.org', path.join(here, 'node_modules/three/LICENSE')),
+  'Muscles were checked against the MoveKit exercise database (https://github.com/movekit-dev/exercise-database), CC BY 4.0,\nhttps://creativecommons.org/licenses/by/4.0/. No MoveKit video or model is used.\n'
 ].join(`\n${'-'.repeat(72)}\n\n`))
 
 const bytes = (set) => [...set].reduce((n, f) => n + fs.statSync(path.join(models, f)).size, 0)

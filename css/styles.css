@@ -598,3 +598,5 @@ dialog#guide-modal::backdrop { background: rgba(0, 0, 0, 0.75); }
 .guide-verdict.bad { background: var(--warn-soft); }
 .guide-verdict.good { background: var(--good-soft); }
 .guide-verdict .btn { flex: none; }
+.muscle-line { margin: 0.2rem 0 0.8rem; color: var(--muted); }
+.muscle-line strong { color: var(--text); }
