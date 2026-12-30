@@ -1,7 +1,7 @@
 /* Osho Gym Guide service worker.
  * Bump VERSION on every release: the browser sees a changed sw.js, installs the
  * new cache in the background, and the app shows an "Update" banner. */
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 const CACHE = `osho-gym-${VERSION}`;
 /* The 3D models are large and rarely change, so they live in their own cache that
  * survives app updates. The page fills it (js/guide3d.js). Same name in both files. */

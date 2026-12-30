@@ -38,6 +38,7 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 | `sw.js` | Offline cache and update flow |
 | `manifest.json` | Install metadata |
 | `js/guide3d.js` | 3D viewer and saving the 3D files for offline use |
+| `tools/3d/osho_moves.py` | Our own 3D movements: neck turns, hip circles, stretches, Power Plate, recumbent bike and others |
 | `js/clips.js`, `js/player3d.js`, `models/` | Made by `tools/3d/build.mjs`: movement list, 3D player, and the 3D files (about 22 MB per body; the phone saves only the chosen body) |
 | `videos/` | Power Plate form clips: 640 px wide, silent H.264, cached for offline use |
 | `icons/` | App icons (192, 512, maskable 512, Apple touch 180) |
@@ -50,6 +51,8 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 4. New or changed 3D guide? Edit `GUIDES_3D` in `js/data.js`, then rebuild (needs Node.js 22):
    ```bash
    git clone https://github.com/cihataykas/talktofit-3d-exercises /some/folder
+   cp tools/3d/osho_moves.py /some/folder/motions/sets/z_osho.py
+   (cd /some/folder && python3 motions/build.py set:z_osho)   # our own movements, needs Python with numpy
    cd tools/3d && npm install && npm run build -- /some/folder
    ```
    If existing files in `models/` changed, also raise the number in `MODELS` (`sw.js`) and `MODELS_CACHE` (`js/guide3d.js`) together.
@@ -58,6 +61,8 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 ## Credits
 
 3D exercises, bodies and player from [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), gym machines from [gym3d](https://github.com/devteamdrew/gym3d), and [three.js](https://threejs.org), all under the MIT License. Keep `models/LICENSES.txt` with the files.
+
+Movements named `osho-*` are our own, written in `tools/3d/osho_moves.py` with that library. The muscles were checked against the [MoveKit exercise database](https://github.com/movekit-dev/exercise-database) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); no MoveKit video or model is used.
 
 ## Disclaimer
 

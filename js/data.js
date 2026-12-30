@@ -4,6 +4,7 @@
 'use strict';
 
 /* ---------- Exercise library ----------
+ * maxSeconds: the longest hold for a timed exercise, whatever the week asks.
  * kind:
  *   'strength' – sets × reps with a load (lb on the TRUE stack, kg for dumbbells)
  *   'core'     – sets × reps per side, bodyweight, no load
@@ -305,6 +306,52 @@ const EXERCISES = {
     ],
     swap: 'Hold the dumbbells standing still'
   },
+  'suitcase-carry': {
+    name: 'Suitcase carry',
+    equip: 'One dumbbell',
+    kind: 'timed',
+    cues: [
+      'Carry one dumbbell at your side, like a suitcase. First set right hand, second set left hand.',
+      'Walk tall and do not let the weight pull you over to its side.',
+      'Use about the weight of one farmer carry dumbbell. Bend your knees to set it down.'
+    ],
+    mistakes: ['Leaning to one side', 'Hiking the shoulder up', 'Rushing the steps'],
+    swap: 'Farmer carry with two dumbbells'
+  },
+  'face-pull': {
+    name: 'Cable face pull',
+    equip: 'TRUE cable column (rope handle)',
+    kind: 'core',
+    cues: [
+      'Set the pulley at face height and use a light weight.',
+      'Pull the rope towards your eyes, elbows high and wide, hands ending beside your ears.',
+      'Squeeze your shoulder blades for one second, then return slowly.'
+    ],
+    mistakes: ['Too much weight', 'Elbows dropping', 'Leaning back to pull'],
+    swap: 'Cable outward rotation, elbow at your side'
+  },
+  'side-leg-raise': {
+    name: 'Side-lying leg raise',
+    equip: 'Mat',
+    kind: 'core', perSide: true,
+    cues: [
+      'Lie on your side, hips stacked, bottom knee bent if you need balance.',
+      'Lift the top leg slowly with toes facing forward, not up.',
+      'Lower over 2–3 seconds. You should feel the side of your hip.'
+    ],
+    mistakes: ['Rolling the hips back', 'Toes pointing up', 'Swinging the leg']
+  },
+  'side-plank': {
+    name: 'Side plank',
+    equip: 'Mat',
+    kind: 'timed', maxSeconds: 30,
+    cues: [
+      'Elbow under your shoulder, knees bent and on the mat to start.',
+      'Lift your hips until head, hips and knees line up. First set right side, second set left side.',
+      'Keep breathing. Stop if your shoulder hurts.'
+    ],
+    mistakes: ['Hips dropping', 'Chest rolling forward', 'Holding breath']
+  },
   'cardio': {
     name: 'Steady cardio',
     equip: 'Elliptical, AFTON recumbent bike or treadmill',
@@ -343,17 +390,22 @@ const EXERCISES = {
 
 /* ---------- 3D guides ----------
  * Which 3D movement shows each exercise. 'swap:<id>' is the easier option of that
- * exercise. `note` says where the 3D differs from this plan. Moves that are not here
- * have no true match: Power Plate holds, recumbent bike, neck turns, most stretches.
+ * exercise. `note` is a tip shown under the animation; `stretch` marks moves whose
+ * muscles are stretched, not worked. Clips named osho-* are ours: tools/3d/osho_moves.py.
  * After a change, run tools/3d/build.mjs (see README). */
 const GENERIC_MACHINE = 'The machine shown is a generic one. Set the seat and weight on the TRUE machine as in the steps.';
+const TREADMILL_3D = { clip: 'osho-flat-treadmill-walk', label: 'Treadmill walk', note: 'Keep the belt flat, 0–1% incline.' };
+const BIKE_3D = { clip: 'osho-recumbent-bike', label: 'Recumbent bike', note: 'Set the seat so your knee stays slightly bent when the pedal is furthest away.' };
+const ELLIPTICAL_3D = { clip: 'elliptical', label: 'Elliptical' };
 const GUIDES_3D = {
-  'warmup': [{ clip: 'incline-treadmill-walk', label: 'Treadmill walk', note: 'Shown on a slope. Keep yours flat, 0–1% incline.' }],
+  'warmup': [BIKE_3D, TREADMILL_3D],
   'mobility': [
+    { clip: 'osho-neck-turns', label: 'Neck turns' },
     { clip: 'arm-circles-front-back', label: 'Arm circles' },
+    { clip: 'osho-hip-circles', label: 'Hip circles' },
     { clip: 'hip-hinge-drill', label: 'Hip hinge' },
     { clip: 'bodyweight-box-squat', label: 'Sit-to-stand' },
-    { clip: 'knee-to-wall-ankle-dorsiflexion-test', label: 'Ankle rocks', note: 'Shown kneeling. Standing with your foot near the wall works the same way.' }
+    { clip: 'osho-ankle-rocks', label: 'Ankle rocks', stretch: true, note: 'The front leg does the work. Do 10, then change legs.' }
   ],
   'chest-press': [{ clip: 'machine-chest-press', label: 'Chest press', note: GENERIC_MACHINE }],
   'lat-pulldown': [{ clip: 'wide-grip-lat-pulldown', label: 'Lat pulldown', note: GENERIC_MACHINE }],
@@ -364,46 +416,59 @@ const GUIDES_3D = {
   ],
   'leg-press': [{ clip: 'machine-horizontal-leg-press', label: 'Seated leg press', note: GENERIC_MACHINE }],
   'leg-curl': [{ clip: 'seated-leg-curl', label: 'Leg curl', note: GENERIC_MACHINE }],
-  'cable-rotation': [{ clip: 'cable-pallof-press', label: 'Anti-rotation press' }],
+  'cable-rotation': [{ clip: 'osho-cable-pallof-press', label: 'Anti-rotation press' }],
   'sit-to-stand': [{ clip: 'bodyweight-box-squat', label: 'Sit-to-stand' }],
-  'goblet-squat': [{ clip: 'dumbbell-goblet-squat', label: 'Goblet squat', note: 'Shown at full depth. Stop when you lightly touch the bench behind you.' }],
-  'db-rdl': [{ clip: 'dumbbell-stiff-leg-deadlift', label: 'Romanian deadlift', note: 'Keep your knees soft and stop with the dumbbells just below the knee.' }],
+  'goblet-squat': [{ clip: 'osho-goblet-squat-to-bench', label: 'Goblet squat' }],
+  'db-rdl': [{ clip: 'osho-dumbbell-rdl', label: 'Romanian deadlift' }],
+  'pp-squat': [{ clip: 'osho-power-plate-squat', label: 'Squat hold', note: 'Hold the position and let the plate do the moving.' }],
+  'pp-bridge': [{ clip: 'osho-power-plate-bridge', label: 'Glute bridge', note: 'Hold the top position for the whole time.' }],
+  'pp-plank': [{ clip: 'osho-power-plate-plank', label: 'Knees down' }],
   'dead-bug': [{ clip: 'dead-bug', label: 'Dead bug' }],
-  'bird-dog': [{ clip: 'bird-dog', label: 'Bird dog' }],
-  'incline-press': [{ clip: 'incline-machine-chest-press', label: 'Incline press', note: GENERIC_MACHINE }],
+  'bird-dog': [{ clip: 'osho-bird-dog', label: 'Bird dog' }],
+  'incline-press': [{ clip: 'osho-incline-machine-chest-press', label: 'Incline press', note: GENERIC_MACHINE }],
   'leg-extension': [{ clip: 'machine-leg-extension', label: 'Leg extension', note: GENERIC_MACHINE }],
-  'calf-press': [{ clip: 'calf-press', label: 'Calf press', note: 'Shown on a sloped leg press. The ankle movement is the same on the TRUE seated one.' }],
+  'calf-press': [{ clip: 'osho-seated-calf-press', label: 'Calf press', note: GENERIC_MACHINE }],
   'biceps-curl': [{ clip: 'cable-bar-curl', label: 'Cable curl' }],
   'triceps-pushdown': [{ clip: 'cable-bar-pushdown', label: 'Triceps pushdown' }],
-  'split-squat': [{ clip: 'dumbbell-goblet-split-squat', label: 'Split squat', note: 'Shown holding a dumbbell. Start with no weight and one hand on a rail.' }],
+  'split-squat': [{ clip: 'osho-split-squat-rail', label: 'Split squat' }],
   'cable-woodchop': [{ clip: 'standing-high-to-low-cable-chop', label: 'Woodchop' }],
   'farmer-carry': [{ clip: 'dumbbell-farmer-carry', label: 'Farmer carry' }],
-  'cardio': [
-    { clip: 'elliptical', label: 'Elliptical' },
-    { clip: 'incline-treadmill-walk', label: 'Treadmill walk' }
+  'suitcase-carry': [{ clip: 'dumbbell-suitcase-carry', label: 'Suitcase carry' }],
+  'face-pull': [{ clip: 'cable-rope-face-pulls', label: 'Face pull' }],
+  'side-leg-raise': [{ clip: 'bodyweight-hip-abduction', label: 'Side leg raise', note: 'Knee height is high enough. Stop before your hips start to roll.' }],
+  'side-plank': [
+    { clip: 'osho-side-plank-knees', label: 'Knees down', note: 'Start here. Your top hand can rest on your hip.' },
+    { clip: 'elbow-side-plank', label: 'Legs straight', note: 'Move on to this when 30 seconds with knees down feels easy.' }
   ],
-  'light-cardio': [
-    { clip: 'elliptical', label: 'Elliptical' },
-    { clip: 'incline-treadmill-walk', label: 'Treadmill walk', note: 'Shown on a slope. Keep yours flat on light days.' }
+  'cardio': [ELLIPTICAL_3D, BIKE_3D, TREADMILL_3D],
+  'light-cardio': [BIKE_3D, ELLIPTICAL_3D, TREADMILL_3D],
+  'cooldown': [
+    { clip: 'osho-wall-calf-stretch', label: 'Calf stretch', stretch: true, note: 'You should feel it in the back leg. Hold 30 seconds, then change legs.' },
+    { clip: 'osho-standing-quad-stretch', label: 'Quad stretch', stretch: true, note: 'You should feel it in the front of the bent leg. Hold 30 seconds, then change legs.' },
+    { clip: 'osho-seated-hamstring-stretch', label: 'Hamstring stretch', stretch: true, note: 'You should feel it behind the straight leg. Hold 30 seconds, then change legs.' },
+    { clip: 'osho-doorway-chest-stretch', label: 'Chest stretch', stretch: true, note: 'Lean through slowly and hold 30 seconds.' }
   ],
-  'cooldown': [{ clip: 'standing-wall-shoulder-opening-stretch', label: 'Chest stretch' }],
   'swim': [
-    { clip: 'freestyle-swim', label: 'Freestyle' },
-    { clip: 'breaststroke-swim', label: 'Breaststroke' },
+    { clip: 'osho-freestyle-swim', label: 'Freestyle' },
+    { clip: 'osho-breaststroke-swim', label: 'Breaststroke' },
     { clip: 'backstroke-swim', label: 'Backstroke' },
     { clip: 'swim-kick-drill', label: 'Kick with float' }
   ],
   'swap:chest-press': [{ clip: 'incline-push-up', label: 'Bench push-up' }],
   'swap:seated-row': [{ clip: 'dumbbell-single-arm-row', label: 'One-arm row' }],
-  'swap:leg-curl': [{ clip: 'glute-bridge', label: 'Floor bridge' }],
+  'swap:leg-curl': [{ clip: 'osho-glute-bridge', label: 'Floor bridge' }],
   'swap:biceps-curl': [{ clip: 'dumbbell-curl', label: 'Dumbbell curl' }],
-  'swap:triceps-pushdown': [{ clip: 'bench-dips', label: 'Bench dips', note: 'Bend your knees to make it easier.' }],
-  'swap:pp-squat': [{ clip: 'wall-sit', label: 'Wall sit', note: 'Shown with thighs level. Stay at half that depth.' }],
-  'swap:pp-bridge': [{ clip: 'glute-bridge', label: 'Floor bridge', note: 'Hold the top position for the whole time.' }]
+  'swap:triceps-pushdown': [{ clip: 'osho-bent-knee-dips', label: 'Bench dips' }],
+  'swap:calf-press': [{ clip: 'osho-standing-calf-raise', label: 'Standing calf raise' }],
+  'swap:face-pull': [{ clip: 'cable-external-rotation', label: 'Outward rotation' }],
+  'swap:pp-squat': [{ clip: 'osho-half-wall-sit', label: 'Wall sit' }],
+  'swap:pp-bridge': [{ clip: 'osho-glute-bridge', label: 'Floor bridge', note: 'Hold the top position for the whole time.' }],
+  'swap:pp-plank': [{ clip: 'osho-bench-plank', label: 'Bench plank' }]
 };
 Object.assign(GUIDES_3D, {
   'swap:lat-pulldown': GUIDES_3D['seated-row'],
   'swap:shoulder-press': GUIDES_3D['seated-row'],
+  'swap:suitcase-carry': GUIDES_3D['farmer-carry'],
   'swap:leg-press': GUIDES_3D['sit-to-stand'],
   'swap:goblet-squat': GUIDES_3D['sit-to-stand'],
   'swap:db-rdl': GUIDES_3D['leg-curl'],
@@ -443,7 +508,7 @@ const WEEKS = [
   weekDef('Foundation', 'Three sets on the main lifts. Your strongest week so far.', 3, [10, 12], 90, 12, 60, 40, 15, '6–7'),
   RECOVERY('Foundation', 2, [10, 12], 15),
   // Phase 2 – Build strength (weeks 9–16)
-  weekDef('Build strength', 'Three sets of 8–12. Arms and leg extension join the plan.', 3, [8, 12], 90, 12, 45, 40, 15, '6'),
+  weekDef('Build strength', 'Three sets of 8–12. Arms and leg extension join the plan; light days add side leg raises and face pulls.', 3, [8, 12], 90, 12, 45, 40, 15, '6'),
   weekDef('Build strength', 'Add a plate on any lift where you hit 12 reps on every set.', 3, [8, 12], 90, 12, 45, 40, 15, '6–7'),
   weekDef('Build strength', 'Slow lowering: three seconds down on every rep.', 3, [8, 12], 90, 12, 60, 45, 18, '6–7'),
   weekDef('Build strength', 'Keep adding weight where the reps allow.', 3, [8, 12], 90, 12, 60, 45, 18, '7'),
@@ -452,7 +517,7 @@ const WEEKS = [
   weekDef('Build strength', 'Strongest week of the phase.', 3, [8, 10], 90, 12, 60, 50, 20, '7'),
   RECOVERY('Build strength', 2, [10, 12], 15),
   // Phase 3 – Stamina (weeks 17–24)
-  weekDef('Stamina', 'Lighter weights, 12–15 reps and shorter rests. The incline press comes in.', 2, [12, 15], 60, 12, 45, 45, 20, '6'),
+  weekDef('Stamina', 'Lighter weights, 12–15 reps and shorter rests. The incline press comes in, and side planks on light days.', 2, [12, 15], 60, 12, 45, 45, 20, '6'),
   weekDef('Stamina', 'Keep rests to 60 seconds. Breathe steadily.', 2, [12, 15], 60, 14, 45, 45, 20, '6'),
   weekDef('Stamina', 'Cardio gets longer: 22 minutes at a steady pace.', 3, [12, 15], 60, 14, 60, 50, 22, '6'),
   weekDef('Stamina', 'Try the elliptical for variety.', 3, [12, 15], 60, 14, 60, 50, 22, '6–7'),
@@ -470,7 +535,7 @@ const WEEKS = [
   weekDef('Strength II', 'Hold your best weights with perfect form.', 3, [6, 8], 120, 12, 60, 60, 15, '7–8'),
   RECOVERY('Strength II', 2, [10, 12], 15),
   // Phase 5 – Conditioning (weeks 33–40)
-  weekDef('Conditioning', 'Back to chest press, shorter rests and gentle intervals.', 3, [10, 12], 45, 12, 45, 45, 20, '6–7'),
+  weekDef('Conditioning', 'Back to chest press, shorter rests and gentle intervals. The carry becomes one-handed.', 3, [10, 12], 45, 12, 45, 45, 20, '6–7'),
   weekDef('Conditioning', 'Intervals: 1 minute brisk, 2 minutes easy, repeated.', 3, [10, 12], 45, 12, 45, 50, 20, '6–7'),
   weekDef('Conditioning', 'Keep rests short. Water between exercises.', 3, [10, 12], 45, 14, 60, 50, 22, '7'),
   weekDef('Conditioning', 'Intervals: 1 minute brisk, 1 minute 30 easy.', 3, [10, 12], 45, 14, 60, 50, 22, '7'),
@@ -517,7 +582,8 @@ const WORKOUTS = {
       { id: 'dead-bug', until: 8 },
       { id: 'cable-woodchop', from: 25 },
       { id: 'cable-rotation', from: 3, until: 24 },
-      { id: 'farmer-carry', from: 5 },
+      { id: 'farmer-carry', from: 5, until: 32 },
+      { id: 'suitcase-carry', from: 33 },
       { id: 'cardio' },
       { id: 'cooldown' }
     ]
@@ -552,10 +618,13 @@ WORKOUTS.L = {
   subtitle: 'Easy cardio and core, then a longer swim',
   items: [
     { id: 'light-cardio' },
-    { id: 'dead-bug' },
+    { id: 'dead-bug', until: 8 },
+    { id: 'side-leg-raise', from: 9 },
     { id: 'bird-dog' },
-    { id: 'cable-rotation', from: 3 },
-    { id: 'pp-plank', from: 5 }
+    { id: 'cable-rotation', from: 3, until: 8 },
+    { id: 'face-pull', from: 9 },
+    { id: 'pp-plank', from: 5, until: 16 },
+    { id: 'side-plank', from: 17 }
   ]
 };
 
@@ -693,7 +762,7 @@ const STOP_SIGNS = 'Stop and rest if you feel chest pain or tightness, unusual b
 const EQUIPMENT = [
   { name: 'Power Plate', use: 'Short vibration holds for legs, glutes and core (30–60 s, lowest setting). Not for the warm-up.' },
   { name: 'TRUE MP Series multi-gym', use: 'Chest and incline press, lat pulldown, seated row, shoulder press, leg press, calf press, leg extension and curl, arm work on the pulleys. Weight stack 20–170 lb.' },
-  { name: 'TRUE cable column', use: 'Anti-rotation press from week 3 and woodchops from week 25 for core strength.' },
+  { name: 'TRUE cable column', use: 'Anti-rotation press from week 3, face pulls from week 9 and woodchops from week 25.' },
   { name: 'Spirit treadmill', use: 'Warm-up walks and steady cardio.' },
   { name: 'AFTON recumbent bike', use: 'Back-friendly warm-up, cardio and cool-down.' },
   { name: 'Elliptical', use: 'Low-impact steady cardio.' },

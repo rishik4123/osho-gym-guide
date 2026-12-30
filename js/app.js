@@ -3,7 +3,7 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
 const SESSIONS_PER_WEEK = 3;      // weekly target used for streaks and charts
@@ -131,7 +131,7 @@ function buildWorkout(letter, week) {
       switch (ex.kind) {
         case 'strength': Object.assign(t, { setCount: W.sets, repMin: W.reps[0], repMax: W.reps[1], rest: W.rest }); break;
         case 'core': Object.assign(t, { setCount: Math.min(W.sets, 2), reps: W.coreReps, rest: 45 }); break;
-        case 'timed': Object.assign(t, { setCount: Math.min(W.sets, 2), seconds: it.id === 'farmer-carry' ? W.carrySec : W.timedSec, rest: 60 }); break;
+        case 'timed': Object.assign(t, { setCount: Math.min(W.sets, 2), seconds: it.id.endsWith('-carry') ? W.carrySec : Math.min(W.timedSec, ex.maxSeconds || Infinity), rest: 60 }); break;
         case 'cardio': t.minutes = it.id === 'warmup' ? W.warmupMin : W.cardioMin; break;
         case 'routine': t.minutes = ex.minutes; break;
       }
@@ -1136,6 +1136,7 @@ function renderGymRun(a) {
       <p class="eyebrow">Step ${a.idx + 1} of ${n} · ${esc(it.useSwap ? 'Floor' : ex.equip)}</p>
       <h2 tabindex="-1">${esc(name)}</h2>
       <p class="target">${esc(targetText(it))}</p>
+      ${ex.kind === 'routine' ? '' : muscleLine(it.useSwap ? `swap:${it.id}` : it.id)}
       ${it.suggestion ? weightBanner(it.suggestion, ex) : ''}
       ${guideButton(it.useSwap ? `swap:${it.id}` : it.id, name)}
       ${!it.useSwap && ex.video ? watchFormButton(ex.video, name) : ''}
@@ -1424,6 +1425,7 @@ function showExerciseInfo(id, useSwap) {
   sheetActions = [{ label: 'Close', kind: 'primary', run: () => {} }];
   const cues = useSwap ? [`Floor version: ${ex.swap}.`] : ex.cues;
   dlg.innerHTML = `<div class="sheet-inner"><p class="eyebrow">${esc(useSwap ? 'Floor' : ex.equip)}</p><h2 id="sheet-title">${esc(exName(id, useSwap))}</h2>
+    ${ex.kind === 'routine' ? '' : muscleLine(useSwap ? `swap:${id}` : id)}
     <ul class="bullets">${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     ${ex.steps ? `<ol class="steps">${ex.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
     ${!useSwap ? mistakesBlock(ex) : ''}
