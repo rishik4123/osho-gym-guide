@@ -174,7 +174,7 @@ const EXERCISES = {
   'pp-bridge': {
     name: 'Power Plate glute bridge',
     equip: 'Power Plate (low setting) and mat',
-    kind: 'timed',
+    kind: 'timed', maxSeconds: 45,
     cues: [
       'Lie on the mat with your heels on the plate.',
       'Lift your hips until knees, hips and shoulders line up; squeeze the glutes.',
@@ -188,7 +188,7 @@ const EXERCISES = {
   'pp-plank': {
     name: 'Power Plate incline plank',
     equip: 'Power Plate (low setting)',
-    kind: 'timed',
+    kind: 'timed', maxSeconds: 45,
     cues: [
       'Forearms on the plate platform, knees on a mat to start.',
       'Body in a straight line from head to knees; gently brace your stomach.',
@@ -313,7 +313,7 @@ const EXERCISES = {
     cues: [
       'Carry one dumbbell at your side, like a suitcase. First set right hand, second set left hand.',
       'Walk tall and do not let the weight pull you over to its side.',
-      'Use about the weight of one farmer carry dumbbell. Bend your knees to set it down.'
+      'Start light enough to stand perfectly upright. Bend your knees to set it down.'
     ],
     mistakes: ['Leaning to one side', 'Hiking the shoulder up', 'Rushing the steps'],
     swap: 'Farmer carry with two dumbbells'
@@ -483,10 +483,10 @@ Object.assign(GUIDES_3D, {
  * with a lighter "recovery week" so the body can absorb the work. */
 const PHASES = [
   { name: 'Foundation', from: 1, to: 8, goal: 'Learn the machines, build the habit, and get your joints used to training.' },
-  { name: 'Build strength', from: 9, to: 16, goal: 'Three sets on the main lifts and steady weight increases. Arms and leg extension join in.' },
-  { name: 'Stamina', from: 17, to: 24, goal: 'Higher reps, shorter rests and longer cardio for heart and lung fitness.' },
-  { name: 'Strength II', from: 25, to: 32, goal: 'Heavier weights for fewer reps, with longer rests. New moves: split squat, calf press and cable woodchop.' },
-  { name: 'Conditioning', from: 33, to: 40, goal: 'Shorter rests and gentle cardio intervals to improve fitness and burn more energy.' },
+  { name: 'Build strength', from: 9, to: 16, goal: 'Up to three sets on the first lifts and steady weight increases.' },
+  { name: 'Stamina', from: 17, to: 24, goal: 'Higher reps, shorter rests and longer swims for heart and lung fitness.' },
+  { name: 'Strength II', from: 25, to: 32, goal: 'Heavier weights for fewer reps, with full rests. New moves: split squat and cable woodchop.' },
+  { name: 'Conditioning', from: 33, to: 40, goal: 'Shorter rests, and gentle cardio intervals on light days, to improve fitness and burn more energy.' },
   { name: 'Peak', from: 41, to: 48, goal: 'Your strongest weeks: consolidate the best weights you have reached.' },
   { name: 'Test and maintain', from: 49, to: 52, goal: 'Re-test your lifts and a 1 km swim, then settle into a maintenance routine.' }
 ];
@@ -502,72 +502,75 @@ const WEEKS = [
   weekDef('Foundation', 'Learn each machine with light weight and good form.', 1, [10, 12], 60, 6, 30, 0, 5, '4–5'),
   weekDef('Foundation', 'Same exercises; make each rep smooth and controlled.', 1, [10, 12], 60, 8, 30, 0, 8, '5'),
   weekDef('Foundation', 'Two sets of everything. Keep the same weights.', 2, [10, 12], 75, 8, 40, 0, 10, '5–6'),
-  weekDef('Foundation', 'Reach the top of the rep range, then go one plate heavier.', 2, [10, 15], 75, 10, 45, 0, 12, '5–6'),
-  weekDef('Foundation', 'New moves: goblet squat, Romanian deadlift, carries and plank.', 2, [8, 12], 75, 10, 45, 30, 12, '6'),
-  weekDef('Foundation', 'Settle into the new moves and build confidence.', 2, [10, 12], 75, 10, 60, 40, 15, '6'),
-  weekDef('Foundation', 'Three sets on the main lifts. Your strongest week so far.', 3, [10, 12], 90, 12, 60, 40, 15, '6–7'),
-  RECOVERY('Foundation', 2, [10, 12], 15),
+  weekDef('Foundation', 'Reach the top of the rep range, then go one plate heavier.', 2, [10, 15], 75, 10, 45, 0, 10, '5–6'),
+  weekDef('Foundation', 'New moves: goblet squat, Romanian deadlift, cable anti-rotation press and plank.', 2, [8, 12], 75, 10, 45, 30, 10, '6'),
+  weekDef('Foundation', 'Settle into the new moves and build confidence.', 2, [10, 12], 75, 10, 60, 40, 10, '6'),
+  weekDef('Foundation', 'A third set on your first lifts. Your strongest week so far.', 3, [10, 12], 90, 12, 60, 40, 10, '6–7'),
+  RECOVERY('Foundation', 2, [10, 12], 10),
   // Phase 2 – Build strength (weeks 9–16)
-  weekDef('Build strength', 'Three sets of 8–12. Arms and leg extension join the plan; light days add side leg raises and face pulls.', 3, [8, 12], 90, 12, 45, 40, 15, '6'),
-  weekDef('Build strength', 'Add a plate on any lift where you hit 12 reps on every set.', 3, [8, 12], 90, 12, 45, 40, 15, '6–7'),
-  weekDef('Build strength', 'Slow lowering: three seconds down on every rep.', 3, [8, 12], 90, 12, 60, 45, 18, '6–7'),
-  weekDef('Build strength', 'Keep adding weight where the reps allow.', 3, [8, 12], 90, 12, 60, 45, 18, '7'),
-  weekDef('Build strength', 'Focus on posture and breathing as the weights get heavier.', 3, [8, 10], 90, 12, 60, 45, 18, '7'),
-  weekDef('Build strength', 'Top of the range on every set before adding weight.', 3, [8, 10], 90, 12, 60, 50, 20, '7'),
-  weekDef('Build strength', 'Strongest week of the phase.', 3, [8, 10], 90, 12, 60, 50, 20, '7'),
-  RECOVERY('Build strength', 2, [10, 12], 15),
+  weekDef('Build strength', 'Sets of 8–12, with a third set on your first lifts. Light days add side leg raises and face pulls.', 3, [8, 12], 90, 12, 45, 40, 10, '6'),
+  weekDef('Build strength', 'Add a plate on any lift where you hit 12 reps on every set.', 3, [8, 12], 90, 12, 45, 40, 10, '6–7'),
+  weekDef('Build strength', 'Slow lowering: three seconds down on every rep.', 3, [8, 12], 90, 12, 60, 45, 10, '6–7'),
+  weekDef('Build strength', 'Keep adding weight where the reps allow.', 3, [8, 12], 90, 12, 60, 45, 10, '7'),
+  weekDef('Build strength', 'Focus on posture and breathing as the weights get heavier.', 3, [8, 10], 90, 12, 60, 45, 10, '7'),
+  weekDef('Build strength', 'Top of the range on every set before adding weight.', 3, [8, 10], 90, 12, 60, 50, 10, '7'),
+  weekDef('Build strength', 'Strongest week of the phase.', 3, [8, 10], 90, 12, 60, 50, 10, '7'),
+  RECOVERY('Build strength', 2, [10, 12], 10),
   // Phase 3 – Stamina (weeks 17–24)
-  weekDef('Stamina', 'Lighter weights, 12–15 reps and shorter rests. The incline press comes in, and side planks on light days.', 2, [12, 15], 60, 12, 45, 45, 20, '6'),
-  weekDef('Stamina', 'Keep rests to 60 seconds. Breathe steadily.', 2, [12, 15], 60, 14, 45, 45, 20, '6'),
-  weekDef('Stamina', 'Cardio gets longer: 22 minutes at a steady pace.', 3, [12, 15], 60, 14, 60, 50, 22, '6'),
-  weekDef('Stamina', 'Try the elliptical for variety.', 3, [12, 15], 60, 14, 60, 50, 22, '6–7'),
-  weekDef('Stamina', 'Cardio with pickups: 1 minute slightly faster every 5 minutes.', 3, [12, 15], 50, 15, 60, 50, 25, '6–7'),
-  weekDef('Stamina', 'Same pickups; aim to talk in short sentences during them.', 3, [12, 15], 50, 15, 60, 60, 25, '7'),
-  weekDef('Stamina', 'Longest cardio of the year so far.', 3, [12, 15], 50, 15, 60, 60, 25, '7'),
-  RECOVERY('Stamina', 2, [12, 15], 20),
+  weekDef('Stamina', 'Lighter weights, 12–15 reps and shorter rests. The incline press comes in, and side planks on light days.', 2, [12, 15], 60, 12, 45, 45, 10, '6'),
+  weekDef('Stamina', 'Keep rests to 60 seconds. Breathe steadily.', 2, [12, 15], 60, 14, 45, 45, 10, '6'),
+  weekDef('Stamina', 'A third set comes back on some lifts. Steady pace, no rushing.', 3, [12, 15], 60, 14, 60, 50, 10, '6'),
+  weekDef('Stamina', 'Try the elliptical on a light day for variety.', 3, [12, 15], 60, 14, 60, 50, 10, '6–7'),
+  weekDef('Stamina', 'Light-day cardio with pickups: 1 minute slightly faster every 3 minutes.', 3, [12, 15], 50, 15, 60, 50, 10, '6–7'),
+  weekDef('Stamina', 'Same pickups; aim to talk in short sentences during them.', 3, [12, 15], 50, 15, 60, 60, 10, '7'),
+  weekDef('Stamina', 'Last push before the recovery week.', 3, [12, 15], 50, 15, 60, 60, 10, '7'),
+  RECOVERY('Stamina', 2, [12, 15], 10),
   // Phase 4 – Strength II (weeks 25–32)
-  weekDef('Strength II', 'Heavier: 8–10 reps with 2 minute rests. Split squat, calf press and woodchop join.', 3, [8, 10], 120, 12, 45, 45, 15, '6–7'),
-  weekDef('Strength II', 'Add weight where you reached 10 reps on every set.', 3, [8, 10], 120, 12, 45, 45, 15, '7'),
-  weekDef('Strength II', 'Fewer reps, heavier weight. Never sacrifice form.', 3, [6, 10], 120, 12, 60, 50, 15, '7'),
-  weekDef('Strength II', 'Steady progress. Rest fully between sets.', 3, [6, 10], 120, 12, 60, 50, 15, '7'),
-  weekDef('Strength II', 'Push the main lifts; keep core work crisp.', 3, [6, 8], 120, 12, 60, 50, 15, '7–8'),
-  weekDef('Strength II', 'Heaviest weights of the year so far.', 3, [6, 8], 120, 12, 60, 60, 15, '7–8'),
-  weekDef('Strength II', 'Hold your best weights with perfect form.', 3, [6, 8], 120, 12, 60, 60, 15, '7–8'),
-  RECOVERY('Strength II', 2, [10, 12], 15),
+  weekDef('Strength II', 'Heavier: 8–10 reps with 90 second rests. Split squat and woodchop join.', 3, [8, 10], 90, 12, 45, 45, 10, '6–7'),
+  weekDef('Strength II', 'Add weight where you reached 10 reps on every set.', 3, [8, 10], 90, 12, 45, 45, 10, '7'),
+  weekDef('Strength II', 'Fewer reps, heavier weight. Never sacrifice form.', 3, [6, 10], 90, 12, 60, 50, 10, '7'),
+  weekDef('Strength II', 'Steady progress. Rest fully between sets.', 3, [6, 10], 90, 12, 60, 50, 10, '7'),
+  weekDef('Strength II', 'Push the main lifts; keep core work crisp.', 3, [6, 8], 90, 12, 60, 50, 10, '7–8'),
+  weekDef('Strength II', 'Heaviest weights of the year so far.', 3, [6, 8], 90, 12, 60, 60, 10, '7–8'),
+  weekDef('Strength II', 'Hold your best weights with perfect form.', 3, [6, 8], 90, 12, 60, 60, 10, '7–8'),
+  RECOVERY('Strength II', 2, [10, 12], 10),
   // Phase 5 – Conditioning (weeks 33–40)
-  weekDef('Conditioning', 'Back to chest press, shorter rests and gentle intervals. The carry becomes one-handed.', 3, [10, 12], 45, 12, 45, 45, 20, '6–7'),
-  weekDef('Conditioning', 'Intervals: 1 minute brisk, 2 minutes easy, repeated.', 3, [10, 12], 45, 12, 45, 50, 20, '6–7'),
-  weekDef('Conditioning', 'Keep rests short. Water between exercises.', 3, [10, 12], 45, 14, 60, 50, 22, '7'),
-  weekDef('Conditioning', 'Intervals: 1 minute brisk, 1 minute 30 easy.', 3, [10, 12], 45, 14, 60, 50, 22, '7'),
-  weekDef('Conditioning', 'Add a plate where rests feel easy.', 3, [10, 12], 45, 15, 60, 60, 25, '7'),
-  weekDef('Conditioning', 'Longest intervals: 2 minutes brisk, 2 minutes easy.', 3, [10, 12], 45, 15, 60, 60, 25, '7'),
-  weekDef('Conditioning', 'Fittest week of the phase.', 3, [10, 12], 45, 15, 60, 60, 25, '7–8'),
-  RECOVERY('Conditioning', 2, [10, 12], 20),
+  weekDef('Conditioning', 'Back to chest press, shorter rests and gentle intervals on light days. The suitcase carry joins.', 3, [10, 12], 45, 12, 45, 45, 10, '6–7'),
+  weekDef('Conditioning', 'Light-day intervals: 1 minute brisk, 2 minutes easy, repeated.', 3, [10, 12], 45, 12, 45, 50, 10, '6–7'),
+  weekDef('Conditioning', 'Keep rests short. Water between exercises.', 3, [10, 12], 45, 14, 60, 50, 10, '7'),
+  weekDef('Conditioning', 'Light-day intervals: 1 minute brisk, 1 minute 30 easy.', 3, [10, 12], 45, 14, 60, 50, 10, '7'),
+  weekDef('Conditioning', 'Add a plate where rests feel easy.', 3, [10, 12], 45, 15, 60, 60, 10, '7'),
+  weekDef('Conditioning', 'Longest light-day intervals: 2 minutes brisk, 2 minutes easy.', 3, [10, 12], 45, 15, 60, 60, 10, '7'),
+  weekDef('Conditioning', 'Fittest week of the phase.', 3, [10, 12], 45, 15, 60, 60, 10, '7–8'),
+  RECOVERY('Conditioning', 2, [10, 12], 10),
   // Phase 6 – Peak (weeks 41–48)
-  weekDef('Peak', 'Strength and stamina together: 3 sets of 8–10.', 3, [8, 10], 90, 15, 60, 60, 20, '7'),
-  weekDef('Peak', 'Match or beat your Strength II weights.', 3, [8, 10], 90, 15, 60, 60, 20, '7'),
-  weekDef('Peak', 'Add weight where you can, with good form.', 3, [8, 10], 90, 15, 60, 60, 22, '7'),
-  weekDef('Peak', 'Steady cardio at a strong pace.', 3, [8, 10], 90, 15, 60, 60, 22, '7'),
-  weekDef('Peak', 'Push the main lifts one more time.', 3, [6, 10], 105, 15, 60, 60, 22, '7–8'),
-  weekDef('Peak', 'Personal bests week: note your best weights.', 3, [6, 10], 105, 15, 60, 60, 25, '7–8'),
-  weekDef('Peak', 'Hold your bests with clean technique.', 3, [6, 10], 105, 15, 60, 60, 25, '7–8'),
-  RECOVERY('Peak', 2, [10, 12], 20),
+  weekDef('Peak', 'Strength and stamina together: 8–10 reps on every lift.', 3, [8, 10], 90, 15, 60, 60, 10, '7'),
+  weekDef('Peak', 'Match or beat your Strength II weights.', 3, [8, 10], 90, 15, 60, 60, 10, '7'),
+  weekDef('Peak', 'Add weight where you can, with good form.', 3, [8, 10], 90, 15, 60, 60, 10, '7'),
+  weekDef('Peak', 'Smooth, strong reps on every lift.', 3, [8, 10], 90, 15, 60, 60, 10, '7'),
+  weekDef('Peak', 'Push the main lifts one more time.', 3, [6, 10], 90, 15, 60, 60, 10, '7–8'),
+  weekDef('Peak', 'Personal bests week: note your best weights.', 3, [6, 10], 90, 15, 60, 60, 10, '7–8'),
+  weekDef('Peak', 'Hold your bests with clean technique.', 3, [6, 10], 90, 15, 60, 60, 10, '7–8'),
+  RECOVERY('Peak', 2, [10, 12], 10),
   // Phase 7 – Test and maintain (weeks 49–52)
-  weekDef('Test and maintain', 'Re-test week: compare your weights with week 1.', 3, [8, 10], 90, 15, 60, 60, 20, '7'),
-  weekDef('Test and maintain', 'Maintenance: two sets at your best weights.', 2, [8, 12], 90, 15, 60, 60, 20, '6'),
-  weekDef('Test and maintain', 'Maintenance: keep the habit, enjoy the strength.', 2, [8, 12], 90, 15, 60, 60, 20, '6'),
-  weekDef('Test and maintain', 'Final week: swim test and a celebration. Plan your next year.', 2, [8, 12], 75, 12, 60, 60, 20, '5–6', { deload: true })
+  weekDef('Test and maintain', 'Re-test week: compare your weights with week 1.', 3, [8, 10], 90, 15, 60, 60, 10, '7'),
+  weekDef('Test and maintain', 'Maintenance: two sets at your best weights.', 2, [8, 12], 90, 15, 60, 60, 10, '6'),
+  weekDef('Test and maintain', 'Maintenance: keep the habit, enjoy the strength.', 2, [8, 12], 90, 15, 60, 60, 10, '6'),
+  weekDef('Test and maintain', 'Final week: swim test and a celebration. Plan your next year.', 2, [8, 12], 75, 12, 60, 60, 10, '5–6', { deload: true })
 ];
 
 const phaseOf = (week) => PHASES.find((p) => week >= p.from && week <= p.to) || PHASES[0];
 const TOTAL_WEEKS = WEEKS.length - 1;
 
 /* Workouts alternate A, B, A, B… Each list item is an exercise id plus the
- * first week it appears in and, optionally, the last week. */
+ * first week it appears in and, optionally, the last week. `maxMinutes` is the time
+ * the daily routine allows: buildWorkout() drops the third set of the later lifts
+ * when a session would run over. Exercises in no list stay for history and swaps. */
 const WORKOUTS = {
   A: {
     name: 'Workout A',
     subtitle: 'Chest, back, legs, core',
+    maxMinutes: 45,
     items: [
       { id: 'warmup' },
       { id: 'mobility' },
@@ -576,21 +579,20 @@ const WORKOUTS = {
       { id: 'chest-press', from: 33 },
       { id: 'lat-pulldown' },
       { id: 'leg-press' },
-      { id: 'leg-extension', from: 9, until: 24 },
-      { id: 'calf-press', from: 25 },
       { id: 'pp-squat' },
-      { id: 'dead-bug', until: 8 },
-      { id: 'cable-woodchop', from: 25 },
-      { id: 'cable-rotation', from: 3, until: 24 },
-      { id: 'farmer-carry', from: 5, until: 32 },
-      { id: 'suitcase-carry', from: 33 },
-      { id: 'cardio' },
+      { id: 'dead-bug', until: 4 },
+      { id: 'cable-rotation', from: 5, until: 24 },
+      { id: 'cable-woodchop', from: 25, until: 32 },
+      { id: 'suitcase-carry', from: 33, until: 40 },
+      { id: 'cable-woodchop', from: 41 },
+      { id: 'cardio', until: 2 },
       { id: 'cooldown' }
     ]
   },
   B: {
     name: 'Workout B',
-    subtitle: 'Row, shoulders, squat, hips, arms',
+    subtitle: 'Row, shoulders, squat, hips, core',
+    maxMinutes: 45,
     items: [
       { id: 'warmup' },
       { id: 'mobility' },
@@ -601,12 +603,10 @@ const WORKOUTS = {
       { id: 'split-squat', from: 25 },
       { id: 'leg-curl', until: 4 },
       { id: 'db-rdl', from: 5 },
-      { id: 'biceps-curl', from: 9 },
-      { id: 'triceps-pushdown', from: 9 },
       { id: 'pp-bridge' },
-      { id: 'bird-dog', until: 8 },
+      { id: 'bird-dog', until: 4 },
       { id: 'pp-plank', from: 5 },
-      { id: 'cardio' },
+      { id: 'cardio', until: 2 },
       { id: 'cooldown' }
     ]
   }
@@ -616,14 +616,14 @@ const WORKOUTS = {
 WORKOUTS.L = {
   name: 'Light day',
   subtitle: 'Easy cardio and core, then a longer swim',
+  maxMinutes: 20,
   items: [
     { id: 'light-cardio' },
     { id: 'dead-bug', until: 8 },
     { id: 'side-leg-raise', from: 9 },
-    { id: 'bird-dog' },
+    { id: 'bird-dog', until: 16 },
     { id: 'cable-rotation', from: 3, until: 8 },
     { id: 'face-pull', from: 9 },
-    { id: 'pp-plank', from: 5, until: 16 },
     { id: 'side-plank', from: 17 }
   ]
 };
@@ -637,7 +637,7 @@ const DAY_TYPES = {
 const DEFAULT_SCHEDULE = { 1: 'gym', 2: 'light', 3: 'gym', 4: 'light', 5: 'gym', 6: 'light' };
 const ROUTINE = {
   gym: [
-    { key: 'gym', start: '16:00', end: '16:45', title: 'Gym workout', sub: 'Warm-up, strength, Power Plate, core, cardio' },
+    { key: 'gym', start: '16:00', end: '16:45', title: 'Gym workout', sub: 'Warm-up, strength, Power Plate, core, stretch' },
     { key: 'swim', start: '16:45', end: '17:00', title: 'Easy swim', sub: '10–15 minutes, relaxed lengths' },
     { key: 'jacuzzi', start: '17:00', end: '17:08', title: 'Hot-water jacuzzi', sub: '8–10 minutes maximum, sip water' },
     { key: 'shower', start: '17:08', end: '17:15', title: 'Shower and change', sub: 'Finish lukewarm or cool' }
@@ -761,12 +761,12 @@ const STOP_SIGNS = 'Stop and rest if you feel chest pain or tightness, unusual b
 
 const EQUIPMENT = [
   { name: 'Power Plate', use: 'Short vibration holds for legs, glutes and core (30–60 s, lowest setting). Not for the warm-up.' },
-  { name: 'TRUE MP Series multi-gym', use: 'Chest and incline press, lat pulldown, seated row, shoulder press, leg press, calf press, leg extension and curl, arm work on the pulleys. Weight stack 20–170 lb.' },
-  { name: 'TRUE cable column', use: 'Anti-rotation press from week 3, face pulls from week 9 and woodchops from week 25.' },
+  { name: 'TRUE MP Series multi-gym', use: 'Chest and incline press, lat pulldown, seated row, shoulder press, leg press and leg curl. Weight stack 20–170 lb.' },
+  { name: 'TRUE cable column', use: 'Anti-rotation press from week 3 (light days), face pulls from week 9 and woodchops from week 25.' },
   { name: 'Spirit treadmill', use: 'Warm-up walks and steady cardio.' },
   { name: 'AFTON recumbent bike', use: 'Back-friendly warm-up, cardio and cool-down.' },
   { name: 'Elliptical', use: 'Low-impact steady cardio.' },
-  { name: 'Hex dumbbells', use: 'Goblet squat, Romanian deadlift, carries and split squats.' },
+  { name: 'Hex dumbbells', use: 'Goblet squat, Romanian deadlift, suitcase carry and split squats.' },
   { name: 'Olympic-sized pool', use: 'Weekly swim, from water walking in week 1 to a 1 km swim test in week 52.' }
 ];
 
