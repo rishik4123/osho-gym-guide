@@ -3,7 +3,7 @@
  * Data lives in localStorage under STORE_KEY; see DEFAULT_STATE for the shape. */
 'use strict';
 
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const STORE_KEY = 'oshoGym.v2';
 const LEGACY_KEY = 'oshoLogs';
 const SESSIONS_PER_WEEK = 3;      // weekly target used for streaks and charts
@@ -123,7 +123,7 @@ function exName(id, useSwap) {
 
 function buildWorkout(letter, week) {
   const W = WEEKS[week];
-  return WORKOUTS[letter].items
+  const list = WORKOUTS[letter].items
     .filter((it) => (!it.from || week >= it.from) && (!it.until || week <= it.until))
     .map((it) => {
       const ex = EXERCISES[it.id];
@@ -137,6 +137,12 @@ function buildWorkout(letter, week) {
       }
       return t;
     });
+  // Keep to the time the routine allows: the later lifts give up their third set first.
+  for (const t of [...list].reverse()) {
+    if (sessionSeconds(list) <= WORKOUTS[letter].maxMinutes * 60) break;
+    if (t.kind === 'strength') t.setCount = Math.min(t.setCount, 2);
+  }
+  return list;
 }
 
 function targetText(t) {
@@ -151,7 +157,7 @@ function targetText(t) {
   }
 }
 
-function estimateMinutes(items) {
+function sessionSeconds(items) {
   let sec = 0;
   for (const t of items) {
     if (t.kind === 'strength') sec += t.setCount * (45 + t.rest) + 60;
@@ -159,8 +165,9 @@ function estimateMinutes(items) {
     else if (t.kind === 'timed') sec += t.setCount * (t.seconds + t.rest) + 30;
     else sec += t.minutes * 60;
   }
-  return Math.round(sec / 300) * 5;
+  return sec;
 }
+const estimateMinutes = (items) => Math.round(sessionSeconds(items) / 300) * 5;
 
 /* ================= History helpers ================= */
 const realLogs = () => state.logs.filter((l) => !l.legacy);
@@ -769,12 +776,14 @@ function renderPlan() {
   for (let w = ph.from; w <= ph.to; w++) weeksInPhase.push(w);
   html += `<div class="chips scroll" role="tablist" aria-label="Weeks in this phase">${weeksInPhase.map((w) => `
     <button role="tab" aria-selected="${w === wk}" class="chip ${w === wk ? 'selected' : ''} ${w === state.plan.week ? 'current' : ''} ${w < state.plan.week ? 'past' : ''}" data-action="plan-week" data-week="${w}">Wk ${w}${WEEKS[w].deload ? ' ·R' : ''}</button>`).join('')}</div>`;
+  const liftSets = ['A', 'B'].flatMap((l) => buildWorkout(l, wk)).filter((t) => t.kind === 'strength').map((t) => t.setCount);
+  const setRange = [...new Set([Math.min(...liftSets), Math.max(...liftSets)])].join('–');
   html += `<section class="card">
     <p class="eyebrow">Week ${wk} of ${TOTAL_WEEKS}${wk === state.plan.week ? ' · You are here' : ''}${W.deload ? ' · Recovery week' : ''}</p>
     <h2>${esc(W.phase)}</h2>
     <p>${esc(W.focus)}</p>
     <dl class="facts">
-      <div><dt>Sets</dt><dd>${W.sets}</dd></div>
+      <div><dt>Sets</dt><dd>${setRange}</dd></div>
       <div><dt>Reps</dt><dd>${W.reps[0]}–${W.reps[1]}</dd></div>
       <div><dt>Rest</dt><dd>${W.rest} s</dd></div>
       <div><dt>Effort</dt><dd>${esc(W.rpeTarget)}/10</dd></div>

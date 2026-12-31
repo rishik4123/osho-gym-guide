@@ -6,7 +6,7 @@ Live app: https://rishik4123.github.io/osho-gym-guide/
 
 ## What it does
 
-- **Guided sessions.** Two alternating gym workouts (A and B) plus a weekly swim. Each session runs step by step: warm-up, mobility, strength, Power Plate holds, core, cardio, cool-down.
+- **Guided sessions.** Two alternating gym workouts (A and B) plus a weekly swim. Each session runs step by step: warm-up, mobility, strength, Power Plate holds, core, cool-down. Gym workouts fit in 45 minutes and light days in 20 (`maxMinutes` in `js/data.js`).
 - **Multi-set logging.** Reps, weight (lb on the TRUE stack, kg for dumbbells) and how each set felt (Easy, Good, Hard).
 - **Coaching per machine.** Double progression: hit the top of the rep range on every set and the app suggests the next plate (10 lb); fall short twice and it suggests dropping back.
 - **Plan that adapts.** A plan week finishes after 3 sessions (at least 2 in the gym). Average session effort 6 or less moves you up a week, 7 to 8 repeats it, above 8 or pain flagged twice steps back. A break of more than 10 days eases you back a week.
